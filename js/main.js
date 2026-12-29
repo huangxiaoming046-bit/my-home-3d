@@ -158,12 +158,24 @@ async function boot() {
     }
   }
 
-  // 5. 全屋光影系统
+  // 5. 全屋光影系统（带版本参数防 Safari 缓存旧脚本 + 兜底光源）
   setProgress(0.92, '调试全屋光影与夜间起夜灯...');
-  const lightMod = await safeImport('./lighting/homeLighting.js', 'lighting/homeLighting');
+  const lightMod = await safeImport('./lighting/homeLighting.js?v=3', 'lighting/homeLighting');
   if (lightMod?.createLighting) {
-    lighting = await lightMod.createLighting(ctx);
-    loop.setLighting(lighting);
+    try {
+      lighting = await lightMod.createLighting(ctx);
+      loop.setLighting(lighting);
+    } catch (err) {
+      reportError('lighting/homeLighting', err);
+    }
+  }
+  if (!lighting) {
+    scene.add(new THREE.AmbientLight(0xfff8ee, 0.9));
+    const hemi = new THREE.HemisphereLight(0xf7f9ff, 0x9b7a58, 1.1);
+    scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xfff4e0, 2.4);
+    sun.position.set(7.5, 13.5, -5.5);
+    scene.add(sun);
   }
 
   // 6. 机位与交互 UI
