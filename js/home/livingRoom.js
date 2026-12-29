@@ -1183,17 +1183,17 @@ export function buildLivingRoom(ctx) {
     const tvMaxX = 6.64;
     const tvD = tvMaxX - tvMinX; // 0.42
     const tvCX = (tvMinX + tvMaxX) * 0.5; // 6.43
-    const tvZ0 = 1.75;
-    const tvZ1 = 4.15;
-    const tvLen = tvZ1 - tvZ0; // 2.40
-    const tvCZ = (tvZ0 + tvZ1) * 0.5; // 2.95
+    const tvZ0 = 1.62;
+    const tvZ1 = 3.82;
+    const tvLen = tvZ1 - tvZ0; // 2.20
+    const tvCZ = (tvZ0 + tvZ1) * 0.5; // 2.72
     const legH = 0.11;
     const topY = 0.44;
     const bodyH = topY - legH; // 0.33
     const bodyMidY = legH + bodyH * 0.5; // 0.275
 
     // 6 slim recessed matte-black legs + cross stretchers + brass leveling tips
-    for (const lz of [1.89, 2.95, 4.01]) {
+    for (const lz of [1.76, 2.72, 3.68]) {
       for (const lx of [6.30, 6.56]) {
         batch.addCylinder('metal_black', 0.011, 0.009, legH - 0.008, 14, {
           pos: [lx, 0.008 + (legH - 0.008) * 0.5, lz],
@@ -1275,8 +1275,8 @@ export function buildLivingRoom(ctx) {
       });
     }
 
-    // --- 5b. 65" Ultra-Slim Wall-Mounted TV (x = 6.61, z: 2.26..3.70, y: 0.80..1.62) ---
-    const tvCenterZ = 2.98;
+    // --- 5b. 65" Ultra-Slim Wall-Mounted TV (x = 6.61, z: 2.04..3.48, y: 0.80..1.62) ---
+    const tvCenterZ = 2.76;
     const tvCenterY = 1.21;
     // Wall bracket shadow box
     batch.addBox('metal_black', 0.024, 0.36, 0.52, {
@@ -1366,9 +1366,9 @@ export function buildLivingRoom(ctx) {
       });
     }
 
-    // --- 5d. Right Credenza Corner: Architectural Indoor Tree + Floor Uplight ---
+    // --- 5d. Right Credenza Corner: Architectural Indoor Tree + Floor Uplight (clear of 1.22m corridor mouth!) ---
     const px = 6.36;
-    const pz = 4.50;
+    const pz = 4.12;
     const standH = 0.10;
 
     // Low 4-legged dark wood plant stand

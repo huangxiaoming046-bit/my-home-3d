@@ -39,8 +39,8 @@ export const CAMERAS = {
     {
       id: 'foyer',
       name: '入户玄关',
-      position: [2.05, 1.50, 5.36],
-      target: [4.75, 1.12, 5.20],
+      position: [1.70, 1.50, 5.42],
+      target: [4.85, 1.12, 5.18],
     },
     {
       id: 'tvWall',
@@ -76,7 +76,7 @@ export const CAMERAS = {
 
   targets: {
     living: { presetId: 'living', position: [4.65, 1.48, 5.25], target: [4.95, 1.12, 1.75] },
-    foyer: { presetId: 'foyer', position: [2.05, 1.50, 5.36], target: [4.75, 1.12, 5.20] },
+    foyer: { presetId: 'foyer', position: [1.70, 1.50, 5.42], target: [4.85, 1.12, 5.18] },
     tvWall: { presetId: 'tvWall', position: [4.28, 1.32, 3.12], target: [6.55, 1.18, 2.95] },
     sofaBack: { presetId: 'sofaBack', position: [3.38, 1.46, 4.78], target: [4.35, 1.02, 2.25] },
     windowNook: { presetId: 'windowNook', position: [5.55, 1.32, 2.75], target: [4.68, 0.96, 0.72] },

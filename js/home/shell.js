@@ -207,31 +207,32 @@ export function buildHomeShell(ctx) {
   // --- Teak Floors (`floor_teak`) ---
   addFloor('floor_teak', 0.00, 0.00, 2.77, 4.35);   // My Room
   addFloor('floor_teak', 2.77, 2.13, 3.01, 2.95);   // My Room doorway threshold
-  addFloor('floor_teak', 1.85, 4.40, 2.85, 4.72);   // Under foyer rattan shoe cabinet
-  addFloor('floor_teak', 3.01, -0.32, 6.66, 4.95);  // Living Room + north portal floor
-  addFloor('floor_teak', 3.01, 4.59, 3.05, 4.72);   // Tiny foyer NE strip
+  addFloor('floor_teak', 1.45, 4.40, 2.85, 4.72);   // Under expanded foyer rattan shoe cabinet (1.40m!)
+  addFloor('floor_teak', 3.01, -0.32, 6.66, 4.42);  // Living Room + north portal floor
+  addFloor('floor_teak', 3.01, 4.42, 6.66, 4.95);   // Living south transition + wide corridor approach
   addFloor('floor_teak', 3.05, 4.95, 6.02, 6.00);   // Foyer-to-Living & west corridor
-  addFloor('floor_teak', 6.02, 4.95, 8.35, 5.55);   // East Corridor mid
-  addFloor('floor_teak', 6.66, 4.50, 8.35, 4.95);   // Corridor in front of Elder & Wet Bath
+  addFloor('floor_teak', 6.02, 4.95, 8.35, 5.64);   // East Corridor wide approach (1.22m open mouth!)
+  addFloor('floor_teak', 6.66, 4.42, 8.35, 4.95);   // Corridor in front of Elder & Wet Bath
   addFloor('floor_teak', 6.90, 4.26, 7.72, 4.50);   // Elder Room door threshold
-  addFloor('floor_teak', 6.02, 5.55, 7.55, 6.33);   // Open Dry Vanity floor
-  addFloor('floor_teak', 7.55, 5.55, 8.35, 6.45);   // Corridor south + Master entry threshold
+  addFloor('floor_teak', 6.02, 5.64, 7.55, 6.33);   // Open Dry Vanity floor
+  addFloor('floor_teak', 7.55, 5.64, 8.35, 6.45);   // Corridor south + Master entry threshold
   addFloor('floor_teak', 3.05, 6.00, 3.13, 6.11);   // Kitchen/Foyer NE corner strip
   addFloor('floor_teak', 3.13, 6.00, 5.78, 8.75);   // Dining Room
+  addFloor('floor_teak', 2.89, 7.05, 3.13, 8.45);   // Kitchen East sliding doorway threshold
   addFloor('floor_teak', 5.78, 6.00, 6.02, 6.33);   // Beside dry vanity end-wall
   addFloor('floor_teak', 6.90, 0.66, 10.27, 4.26);  // Elder Room
   addFloor('floor_teak', 6.02, 7.65, 7.55, 9.65);   // Master West Alcove
   addFloor('floor_teak', 7.55, 6.45, 10.27, 10.15); // Master Main Suite
   addFloor('floor_teak', 7.45, 6.48, 7.55, 7.12);   // Master Toilet doorway threshold
 
-  // --- Foyer 1.2m Flush Dust Zone (`tile_slate_gray`) ---
-  addFloor('tile_slate_gray', 1.85, 4.72, 3.05, 6.00);
-  addFloor('tile_slate_gray', 1.65, 5.02, 1.85, 5.95); // Entry door threshold stone
-  addFloor('tile_slate_gray', 1.85, 6.00, 3.05, 6.11); // Kitchen threshold apron
+  // --- Foyer Expanded 1.60m × 1.52m Flush Dust Zone (`tile_slate_gray`, exact PDF scale!) ---
+  addFloor('tile_slate_gray', 1.45, 4.72, 3.05, 6.00);
+  addFloor('tile_slate_gray', 1.25, 4.92, 1.45, 5.96); // Entry door threshold stone
+  addFloor('tile_slate_gray', 1.45, 6.00, 3.05, 6.11); // Kitchen threshold apron
   // Brushed brass flush transition strip at x = 3.05 (15mm wide, 1mm proud)
   addBoxBounds('metal_brass', 3.0425, -0.001, 4.72, 3.0575, 0.002, 6.00, { radius: 0.0005, segments: 1 });
   // Slim brass edge at foyer-to-kitchen north opening
-  addBoxBounds('metal_brass', 2.00, -0.001, 6.098, 2.92, 0.002, 6.112, { radius: 0.0005, segments: 1 });
+  addBoxBounds('metal_brass', 1.98, -0.001, 6.098, 2.92, 0.002, 6.112, { radius: 0.0005, segments: 1 });
 
   // --- Terrazzo Wet & Utility Floors (`tile_terrazzo`) ---
   addFloor('tile_terrazzo', 1.35, 6.11, 2.89, 8.55);  // Kitchen North
@@ -257,9 +258,9 @@ export function buildHomeShell(ctx) {
   addBoxBounds('wood_golden_teak', 0.68, 0.48, -0.74, 2.09, 0.52, 0.00, { radius: 0.004 });
   addWindow({ axis: 'x', p1: 0.68, p2: 2.09, fixed: -0.78, y0: 0.50, y1: 2.35, mullions: 2 });
 
-  // My Room South wall & Foyer shoe cabinet alcove
-  addWall(0.00, 4.35, 1.85, 4.59);                    // South solid wall
-  addWall(1.85, 4.28, 2.85, 4.40);                    // Shoe-cabinet back wall
+  // My Room South wall & Expanded Foyer shoe cabinet alcove (exact PDF width 1.40m!)
+  addWall(0.00, 4.35, 1.45, 4.59);                    // South solid wall
+  addWall(1.45, 4.28, 2.85, 4.40);                    // Shoe-cabinet back wall (1.40m wide)
   addWall(2.85, 4.35, 3.01, 4.78);                    // Shoe-cabinet east end-pier
 
   // My Room / Living shared wall (x: 2.77..3.01, z: -0.45..4.35)
@@ -280,11 +281,11 @@ export function buildHomeShell(ctx) {
   });
 
   // =========================================================================
-  // 3. FOYER WEST ENTRY WALL (x: 1.65..1.85, z: 4.59..6.11)
+  // 3. FOYER WEST ENTRY WALL (expanded x: 1.25..1.45, z: 4.59..6.11)
   // =========================================================================
-  addWall(1.65, 4.59, 1.85, 5.02);                    // West short pier
-  addWall(1.65, 5.95, 1.85, 6.11);                    // South short jamb
-  addWall(1.65, 5.02, 1.85, 5.95, 2.12, H);           // Entry door lintel
+  addWall(1.25, 4.59, 1.45, 4.92);                    // West short pier
+  addWall(1.25, 5.96, 1.45, 6.11);                    // South short jamb
+  addWall(1.25, 4.92, 1.45, 5.96, 2.12, H);           // Entry door lintel (1.04m generous entry!)
   // Entry door leaf, frosted sidelight, white casing & smart lock are built in foyerAndCorridor.js
 
   // =========================================================================
@@ -391,26 +392,26 @@ export function buildHomeShell(ctx) {
   }
 
   // =========================================================================
-  // 5. LIVING ROOM EAST TV WALL — SOLID ALL THE WAY TO z = 4.95!
+  // 5. LIVING ROOM EAST TV WALL — ENDS AT z = 4.42 FOR GENEROUS 1.22m CORRIDOR MOUTH!
   // =========================================================================
-  addWall(6.66, -0.32, 6.90, 4.95);                   // Solid East TV wall
+  addWall(6.66, -0.32, 6.90, 4.42);                   // Solid East TV wall (z: 1.45..4.42 = 2.97m)
   // Exact structural column pier (480×300mm)
   addWall(6.18, 1.15, 6.66, 1.45, 0.0, H, 'wall_paint');
   // Hero Warm-Gray Microcement TV Wall Cladding (15mm slab)
-  addBoxBounds('wall_microcement', 6.645, 0.0, 1.45, 6.66, 2.58, 4.95, { radius: 0.002 });
+  addBoxBounds('wall_microcement', 6.645, 0.0, 1.45, 6.66, 2.58, 4.42, { radius: 0.002 });
   // Concealed top shadowline trim lip & continuous warm LED wash strip
-  addBoxBounds('metal_black', 6.592, 2.565, 1.45, 6.612, 2.585, 4.95, { radius: 0.001, segments: 1 });
+  addBoxBounds('metal_black', 6.592, 2.565, 1.45, 6.612, 2.585, 4.42, { radius: 0.001, segments: 1 });
   const tvWashMat = new THREE.MeshStandardMaterial({
     color: 0xfff3df,
     emissive: new THREE.Color(0xffd28d),
-    emissiveIntensity: 0.38,
+    emissiveIntensity: 0.65,
     roughness: 0.35,
   });
   if (typeof ctx.addEmissive === 'function') {
-    ctx.addEmissive('tv_wall_wash', tvWashMat, { day: 0.35, dusk: 1.25, night: 2.2 });
+    ctx.addEmissive('tv_wall_wash', tvWashMat, { day: 0.65, dusk: 1.5, night: 2.4 });
   }
-  const tvWashMesh = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.012, 3.44), tvWashMat);
-  tvWashMesh.position.set(6.615, 2.572, 3.20); // spans z: 1.48..4.92
+  const tvWashMesh = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.012, 2.90), tvWashMat);
+  tvWashMesh.position.set(6.615, 2.572, 2.935); // spans z: 1.485..4.385
   tvWashMesh.castShadow = false;
   tvWashMesh.receiveShadow = false;
   root.add(tvWashMesh);
@@ -475,11 +476,11 @@ export function buildHomeShell(ctx) {
   addBoxBounds('tile_subway_white', 10.255, 0.0, 4.50, 10.27, 2.55, 5.45, { radius: 0.001, segments: 1 });
   addBoxBounds('tile_subway_white', 10.255, 0.0, 6.05, 10.27, 2.55, 6.25, { radius: 0.001, segments: 1 });
 
-  // Corridor Open Dry Vanity End-Wall & Shared Back Wall
-  addWall(6.02, 5.55, 6.12, 6.38, 0.0, 2.65, 'wall_paint');
+  // Corridor Open Dry Vanity End-Wall & Shared Back Wall (shifted to z: 5.64..6.38 so corridor mouth is a wide 1.22m!)
+  addWall(6.02, 5.64, 6.12, 6.38, 0.0, 2.65, 'wall_paint');
   // Crisp teak trim cap framing the gallery end-wall edge
-  addBoxBounds('trim_teak', 6.018, 0.0, 5.538, 6.122, 2.662, 5.554, { radius: 0.002 });
-  addBoxBounds('trim_teak', 6.018, 2.648, 5.55, 6.122, 2.664, 6.382, { radius: 0.002 });
+  addBoxBounds('trim_teak', 6.018, 0.0, 5.628, 6.122, 2.662, 5.644, { radius: 0.002 });
+  addBoxBounds('trim_teak', 6.018, 2.648, 5.64, 6.122, 2.664, 6.382, { radius: 0.002 });
   // Shared back wall between Dry Vanity and Master Toilet
   addWall(6.02, 6.33, 7.55, 6.48);
 
@@ -536,13 +537,24 @@ export function buildHomeShell(ctx) {
   addBoxBounds('trim_teak', 2.905, 0.0, 5.94, 2.94, 2.13, 6.12, { radius: 0.002 });
   addBoxBounds('trim_teak', 1.98, 2.105, 5.94, 2.94, 2.14, 6.12, { radius: 0.002 });
 
-  // Kitchen / Dining East wall with slim framed pass-through slider (z: 7.10..8.35)
-  addWall(2.89, 5.95, 3.13, 7.10);
-  addWall(2.89, 8.35, 3.13, 10.39);
-  addWall(2.89, 7.10, 3.13, 8.35, 0.0, 0.92);
-  addWall(2.89, 7.10, 3.13, 8.35, 2.12, H);
-  addBoxBounds('wood_golden_teak', 2.88, 0.91, 7.10, 3.14, 0.945, 8.35, { radius: 0.004 });
-  addWindow({ axis: 'z', p1: 7.10, p2: 8.35, fixed: 3.01, y0: 0.94, y1: 2.12, mullions: 2, frameMat: 'metal_black' });
+  // Kitchen / Dining East wall — FULL-HEIGHT 1.40m SECOND DOORWAY (y: 0..2.12, zero sill!)
+  addWall(2.89, 5.95, 3.13, 7.05);
+  addWall(2.89, 8.45, 3.13, 10.39);
+  addWall(2.89, 7.05, 3.13, 8.45, 2.12, H);           // Top doorway lintel only!
+  // Crisp teak doorway casing + black overhead sliding track + 2-panel open wood-grid glass sliding doors
+  addBoxBounds('trim_teak', 2.88, 0.0, 7.02, 3.14, 2.13, 7.065, { radius: 0.002 });
+  addBoxBounds('trim_teak', 2.88, 0.0, 8.435, 3.14, 2.13, 8.48, { radius: 0.002 });
+  addBoxBounds('trim_teak', 2.88, 2.105, 7.02, 3.14, 2.145, 8.48, { radius: 0.002 });
+  addBoxBounds('metal_black', 2.97, 2.085, 7.06, 3.05, 2.115, 8.44, { radius: 0.001 });
+  // One wood-grid sliding door leaf parked on north half (z: 7.07..7.78), south half wide open walk-through!
+  batch.addBox('wood_golden_teak', 0.036, 2.08, 0.055, { pos: [3.01, 1.04, 7.10], radius: 0.002 });
+  batch.addBox('wood_golden_teak', 0.036, 2.08, 0.055, { pos: [3.01, 1.04, 7.75], radius: 0.002 });
+  batch.addBox('wood_golden_teak', 0.036, 0.065, 0.70, { pos: [3.01, 2.045, 7.425], radius: 0.002 });
+  batch.addBox('wood_golden_teak', 0.036, 0.090, 0.70, { pos: [3.01, 0.050, 7.425], radius: 0.002 });
+  for (const my of [0.55, 1.05, 1.55]) {
+    batch.addBox('wood_golden_teak', 0.024, 0.020, 0.64, { pos: [3.01, my, 7.425], radius: 0.001 });
+  }
+  addFrostedPane('glass_clear', 0.008, 1.90, 0.60, [3.01, 1.06, 7.425]);
 
   // Kitchen South window wall
   addWall(0.30, 10.15, 1.30, 10.39);
@@ -578,12 +590,12 @@ export function buildHomeShell(ctx) {
   addBaseboard(6.166, 1.136, 6.66, 1.15);
   addBaseboard(6.166, 1.136, 6.18, 1.464);
   addBaseboard(6.166, 1.45, 6.645, 1.464);
-  addBaseboard(6.630, 1.45, 6.645, 4.95);
+  addBaseboard(6.630, 1.45, 6.645, 4.42);
   // Living / East corridor baseboards
   addBaseboard(6.90, 4.50, 8.35, 4.515);
   addBaseboard(8.336, 4.50, 8.35, 5.28); // Public bath exterior face stop
   addBaseboard(8.336, 5.28, 8.35, 6.25);
-  addBaseboard(6.006, 5.55, 6.02, 6.38);  // Dry vanity end-wall outer west face
+  addBaseboard(6.006, 5.64, 6.02, 6.38);  // Dry vanity end-wall outer west face
   addBaseboard(6.02, 6.316, 7.55, 6.33);  // Under dry vanity wall edge
   // Dining baseboards
   addBaseboard(3.13, 6.11, 3.145, 7.10);
@@ -697,13 +709,13 @@ export function buildHomeShell(ctx) {
     addDownlight(lx, 2.728, lz, 0.050);
   }
 
-  // --- Foyer Warm Wood-Plank Ceiling (ceiling_teak, y: 2.60..2.75, x: 1.85..3.52, z: 4.55..6.05) ---
-  addCeilBox('ceiling_teak', 1.85, 2.60, 4.55, 3.52, 2.75, 6.05);
+  // --- Foyer Warm Wood-Plank Ceiling (expanded x: 1.45..3.52, z: 4.55..6.05) ---
+  addCeilBox('ceiling_teak', 1.45, 2.60, 4.55, 3.52, 2.75, 6.05);
   // 3 recessed warm wall-wash spotlights illuminating entry & corridor
   for (const [fx, fz] of [
-    [2.28, 5.28],
-    [2.78, 5.28],
-    [3.24, 5.28],
+    [1.88, 5.32],
+    [2.52, 5.32],
+    [3.16, 5.32],
   ]) {
     addDownlight(fx, 2.598, fz, 0.042);
   }

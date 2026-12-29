@@ -1,56 +1,75 @@
 /**
- * 全屋多空间光影系统（爱博三村 402 · 手机 iOS Safari & 桌面双端高兼容版）
- * - 1 盏太阳平行光 + 1 盏半球光 + 1 盏柔和环境补光 + 4 盏分区暖光（绝不超出手机 WebGL 着色器光源上限）
- * - RoomEnvironment + PMREM 安全包裹（容错不黑屏）
- * - 白天 / 黄昏 / 夜晚一键平滑切换
+ * 全屋电影级光影与后期渲染管线（爱博三村 402 · Japandi 氛围实景版）
+ * - 接入 Custom Horizon GTAO (多反弹环境光遮蔽) + UnrealBloomPass (暖光灯带/壁灯辉光) + SMAA + AgX 胶片色调映射 + 柔和暗角保饱和
+ * - 午后斜射暖阳穿过客厅 38 片倾斜深木横百叶，在原木地板与深墨灰羊毛毯上投下真实百叶光影条纹
+ * - 压低平淡环境光（杜绝“发灰/发素”），让 2700K 隐藏洗顶灯带、百褶钓鱼灯、玻璃台灯、PH5 吊灯与玄关黄铜壁灯绽放真实温润层次
  */
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createPostPipeline } from '../render/post.js';
+
+const POST_CFG = {
+  quality: {
+    high: {
+      post: { enabled: true, gtao: true, gtaoBlendIntensity: 0.46, bloom: true, vignette: true, msaaSamples: 0 },
+    },
+    medium: {
+      post: { enabled: true, gtao: false, bloom: true, vignette: true, msaaSamples: 4 },
+    },
+    low: {
+      post: { enabled: false },
+    },
+  },
+};
 
 const MOOD_PRESETS = {
+  // 默认「午后暖阳」：低角度金光斜射穿百叶 + 室内氛围灯带微亮，拒绝寡淡发素！
   day: {
-    bg: 0xece6da,
-    exposure: 1.08,
-    envIntensity: 0.72,
-    ambientIntensity: 0.55,
-    ambientColor: 0xfff8ee,
-    sunColor: 0xfff5e4,
-    sunIntensity: 2.6,
-    sunPos: [7.5, 14.0, -5.5],
-    hemiSky: 0xf7f9ff,
-    hemiGround: 0xa68562,
-    hemiIntensity: 1.05,
-    lampMult: 0.25,
+    bg: 0xe6dfd2,
+    exposure: 1.06,
+    envIntensity: 0.44,
+    ambientIntensity: 0.08,
+    ambientColor: 0xfff3e0,
+    sunColor: 0xffebd0,
+    sunIntensity: 4.2,
+    sunPos: [3.8, 4.3, -5.2],
+    hemiSky: 0xdce8fa,
+    hemiGround: 0x6f4824,
+    hemiIntensity: 0.48,
+    lampMult: 0.62,
     emissiveKey: 'day',
+    post: { bloomStrength: 0.16, bloomRadius: 0.52, bloomThreshold: 1.08, vignette: 0.11, saturation: 1.09 },
   },
   dusk: {
-    bg: 0xd9c2a6,
-    exposure: 1.05,
-    envIntensity: 0.48,
-    ambientIntensity: 0.35,
-    ambientColor: 0xffe2c2,
-    sunColor: 0xffb36b,
-    sunIntensity: 1.9,
-    sunPos: [12.5, 5.2, -5.0],
-    hemiSky: 0xf5cca4,
-    hemiGround: 0x735235,
-    hemiIntensity: 0.68,
-    lampMult: 0.90,
+    bg: 0xc9ab8b,
+    exposure: 1.04,
+    envIntensity: 0.30,
+    ambientIntensity: 0.05,
+    ambientColor: 0xffd7ad,
+    sunColor: 0xff9d4c,
+    sunIntensity: 3.1,
+    sunPos: [8.8, 2.7, -4.6],
+    hemiSky: 0xe5b284,
+    hemiGround: 0x54361d,
+    hemiIntensity: 0.32,
+    lampMult: 1.38,
     emissiveKey: 'dusk',
+    post: { bloomStrength: 0.24, bloomRadius: 0.58, bloomThreshold: 0.96, vignette: 0.14, saturation: 1.11 },
   },
   night: {
-    bg: 0x161b26,
-    exposure: 1.0,
-    envIntensity: 0.22,
-    ambientIntensity: 0.22,
-    ambientColor: 0x9fb3d6,
-    sunColor: 0x7a96c9,
-    sunIntensity: 0.25,
-    sunPos: [5.0, 10.0, -6.0],
-    hemiSky: 0x2e3b56,
-    hemiGround: 0x3b2a1c,
-    hemiIntensity: 0.38,
-    lampMult: 1.55,
+    bg: 0x11151f,
+    exposure: 1.02,
+    envIntensity: 0.14,
+    ambientIntensity: 0.04,
+    ambientColor: 0x7e96bd,
+    sunColor: 0x5c7db8,
+    sunIntensity: 0.24,
+    sunPos: [4.5, 8.5, -5.5],
+    hemiSky: 0x222d44,
+    hemiGround: 0x382515,
+    hemiIntensity: 0.20,
+    lampMult: 2.15,
     emissiveKey: 'night',
+    post: { bloomStrength: 0.30, bloomRadius: 0.64, bloomThreshold: 0.88, vignette: 0.16, saturation: 1.08 },
   },
 };
 
@@ -60,60 +79,64 @@ export async function createLighting(ctx) {
   root.name = 'home_lighting_rig';
   scene.add(root);
 
-  // 1. 柔和 IBL 环境贴图（安全包裹，任何端都不会导致材质黑屏）
+  // 1. 柔和 IBL 环境反射（RoomEnvironment -> PMREM，克制强度保留真实暗部）
   let envRT = null;
   try {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     envRT = pmrem.fromScene(roomEnv, 0.04);
     scene.environment = envRT.texture;
-    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.72;
+    if ('environmentIntensity' in scene) scene.environmentIntensity = 0.44;
     roomEnv.dispose();
     pmrem.dispose();
   } catch (err) {
-    console.warn('[homeLighting] PMREM skipped, using direct + ambient rig:', err);
+    console.warn('[homeLighting] PMREM skipped:', err);
   }
 
-  // 2. 基础柔和环境补光（杜绝任何角落发黑）
-  const ambient = new THREE.AmbientLight(0xfff8ee, 0.55);
+  // 2. 极轻环境底光（0.08 防止纯黑死角，同时完整保留家具阴影与立体感）
+  const ambient = new THREE.AmbientLight(0xfff3e0, 0.08);
   root.add(ambient);
 
-  // 3. 环境漫反射半球光
-  const hemi = new THREE.HemisphereLight(0xf7f9ff, 0xa68562, 1.05);
-  hemi.position.set(5.1, 4.5, 5.1);
+  // 3. 冷天光 + 暖柚木地面反射半球光（营造日系建筑冷暖对比）
+  const hemi = new THREE.HemisphereLight(0xdce8fa, 0x6f4824, 0.48);
+  hemi.position.set(4.8, 3.8, 3.5);
   root.add(hemi);
 
-  // 4. 全屋太阳平行光（手机 1024 / 桌面 2048 阴影贴图）
-  const sun = new THREE.DirectionalLight(0xfff5e4, 2.6);
-  sun.position.set(7.5, 14.0, -5.5);
-  sun.target.position.set(5.1, 0.5, 5.1);
+  // 4. 午后斜射太阳平行光（紧密包裹客厅与玄关，穿过 38 片倾斜百叶打出清晰光影条纹！）
+  const sun = new THREE.DirectionalLight(0xffebd0, 4.2);
+  sun.position.set(3.8, 4.3, -5.2);
+  sun.target.position.set(4.9, 0.7, 2.85);
   sun.castShadow = true;
   const shadowRes = isMobile ? 1024 : 2048;
   sun.shadow.mapSize.set(shadowRes, shadowRes);
   sun.shadow.camera.near = 1.0;
-  sun.shadow.camera.far = 36;
-  sun.shadow.camera.left = -9.5;
-  sun.shadow.camera.right = 9.5;
-  sun.shadow.camera.top = 9.5;
-  sun.shadow.camera.bottom = -9.5;
-  sun.shadow.bias = -0.0005;
-  sun.shadow.normalBias = 0.025;
+  sun.shadow.camera.far = 26;
+  sun.shadow.camera.left = -6.5;
+  sun.shadow.camera.right = 6.5;
+  sun.shadow.camera.top = 6.5;
+  sun.shadow.camera.bottom = -6.5;
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.018;
+  sun.shadow.radius = 2.4;
   root.add(sun);
   root.add(sun.target);
 
-  // 5. 4 盏分区核心实用暖光（严格控制光源数 <= 4，确保 iPhone Safari / Metal 着色器 100% 稳定编译）
+  // 5. 4 盏精准布局 2700K 暖光实用光源（iOS Safari 100% 稳定，且精准点亮玄关/客厅/电视墙/走廊干区！）
   const roomLights = [
-    { name: 'hub_living_dining', color: 0xffe2ba, base: 2.2, dist: 10.5, pos: [4.65, 2.20, 4.40] },
-    { name: 'hub_kitchen_foyer', color: 0xfff0d8, base: 1.9, dist: 8.5, pos: [1.85, 2.25, 7.60] },
-    { name: 'hub_master_bath', color: 0xffd9a8, base: 2.0, dist: 9.0, pos: [8.35, 2.20, 7.55] },
-    { name: 'hub_elder_myroom', color: 0xffe0b5, base: 1.9, dist: 9.5, pos: [5.40, 2.20, 2.35] },
+    { name: 'living_cove_warm', color: 0xffd296, base: 2.35, dist: 7.5, pos: [4.85, 2.42, 2.75] },
+    { name: 'foyer_sconce_warm', color: 0xffcb86, base: 1.75, dist: 5.5, pos: [2.35, 1.95, 5.10] },
+    { name: 'tv_and_nook_warm', color: 0xffd59c, base: 1.85, dist: 6.2, pos: [5.55, 1.65, 2.30] },
+    { name: 'corridor_ph5_warm', color: 0xffd194, base: 1.80, dist: 6.5, pos: [5.65, 1.95, 5.35] },
   ].map((spec) => {
-    const l = new THREE.PointLight(spec.color, spec.base * 0.25, spec.dist, 1.5);
+    const l = new THREE.PointLight(spec.color, spec.base * 0.62, spec.dist, 1.65);
     l.position.set(...spec.pos);
     l.name = spec.name;
     root.add(l);
     return { light: l, spec };
   });
+
+  // 6. 后期渲染管线（GTAO + Bloom + AgX + Filmic Grade）
+  const post = createPostPipeline(ctx, POST_CFG);
 
   let currentMood = ctx.state.mood || 'day';
   let lampBoost = ctx.state.lampBoost ?? 1.0;
@@ -141,10 +164,16 @@ export async function createLighting(ctx) {
     if (ctx.emissives && Array.isArray(ctx.emissives)) {
       for (const entry of ctx.emissives) {
         if (!entry || !entry.material) continue;
-        const val = entry.levels?.[p.emissiveKey] ?? (currentMood === 'night' ? 1.5 : currentMood === 'dusk' ? 0.6 : 0.0);
+        // 即使白天也让暖光灯带/氛围灯柔和亮起（与 30 张日杂参考图一致）
+        const rawDay = Math.max(entry.levels?.day ?? 0.2, 0.45);
+        const val = currentMood === 'day'
+          ? rawDay
+          : (entry.levels?.[p.emissiveKey] ?? (currentMood === 'night' ? 1.8 : 1.0));
         entry.material.emissiveIntensity = val * lampBoost;
       }
     }
+
+    if (post && p.post) post.setMoodParams(p.post);
   }
 
   ctx.on('mood', (m) => applyMood(m));
@@ -164,13 +193,24 @@ export async function createLighting(ctx) {
         sun.shadow.map.dispose();
         sun.shadow.map = null;
       }
+      post?.setQuality?.(q);
     },
-    render: () => {
-      renderer.render(scene, ctx.camera);
+    setSize: (w, h) => {
+      post?.setSize?.(w, h);
     },
-    resize: () => {},
+    resize: (w, h) => {
+      post?.setSize?.(w, h);
+    },
+    render: (dt) => {
+      if (post) {
+        post.render(dt);
+      } else {
+        renderer.render(scene, ctx.camera);
+      }
+    },
     update: () => {},
     dispose: () => {
+      post?.dispose?.();
       if (envRT) envRT.dispose();
     },
   };

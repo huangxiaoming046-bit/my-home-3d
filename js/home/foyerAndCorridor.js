@@ -389,15 +389,15 @@ export function buildFoyerAndCorridor(ctx) {
   const batch = new GeometryBatcher(ctx);
 
   // ==========================================================
-  // 1. DARK WALNUT FRONT ENTRY DOOR
-  //    x = 1.85, z: 5.02..5.95, y: 0..2.12
+  // 1. DARK WALNUT FRONT ENTRY DOOR (Expanded exact PDF foyer!)
+  //    x = 1.45, z: 4.92..5.96, y: 0..2.12
   // ==========================================================
   {
-    const dx = 1.85;
-    const zMin = 5.02;
-    const zMax = 5.95;
-    const zMid = (zMin + zMax) * 0.5; // 5.485
-    const doorW = zMax - zMin; // 0.93
+    const dx = 1.45;
+    const zMin = 4.92;
+    const zMax = 5.96;
+    const zMid = (zMin + zMax) * 0.5; // 5.44
+    const doorW = zMax - zMin; // 1.04
     const doorH = 2.12;
     const leafThick = 0.056;
 
@@ -500,9 +500,9 @@ export function buildFoyerAndCorridor(ctx) {
     });
 
     // Main Walnut Frame-and-Panel Section (z: 5.056..5.696, width 0.64)
-    // Lock stile (z: 5.056..5.164)
-    batch.addBox('wood_teak_brown', leafThick, lh, 0.108, {
-      pos: [dx, lMidY, 5.110],
+    // Lock stile (spans cleanly from lz0=4.956 to 5.164 -> width 0.208, center 5.060)
+    batch.addBox('wood_teak_brown', leafThick, lh, 5.164 - lz0, {
+      pos: [dx, lMidY, (lz0 + 5.164) * 0.5],
       radius: 0.004,
       grain: 'y',
     });
@@ -640,10 +640,10 @@ export function buildFoyerAndCorridor(ctx) {
       });
     }
 
-    // Overhead Compact Round Walnut-Rimmed Flush Ceiling Light at (2.45, 2.58, 5.38)
-    const lx = 2.45;
+    // Overhead Compact Round Walnut-Rimmed Flush Ceiling Light at (2.25, 2.58, 5.36)
+    const lx = 2.25;
     const ly = 2.58;
-    const lz = 5.38;
+    const lz = 5.36;
     // Recessed ceiling mounting bezel (top base plate)
     batch.addCylinder('wood_teak_brown', 0.218, 0.222, 0.018, 36, {
       pos: [lx, ly + 0.028, lz],
@@ -704,14 +704,14 @@ export function buildFoyerAndCorridor(ctx) {
   }
 
   // ==========================================================
-  // 2. RECESSED BREATHABLE RATTAN-DOOR FOYER SHOE CABINET
-  //    x: 1.86..2.84, z: 4.40..4.74, y: 0..0.92
+  // 2. RECESSED BREATHABLE RATTAN-DOOR FOYER SHOE CABINET (1.34m generous width!)
+  //    x: 1.48..2.82, z: 4.40..4.74, y: 0..0.92
   // ==========================================================
   {
-    const cx0 = 1.86;
-    const cx1 = 2.84;
-    const cW = cx1 - cx0; // 0.98
-    const cMidX = (cx0 + cx1) * 0.5; // 2.35
+    const cx0 = 1.48;
+    const cx1 = 2.82;
+    const cW = cx1 - cx0; // 1.34
+    const cMidX = (cx0 + cx1) * 0.5; // 2.15
     const cz0 = 4.40;
     const cz1 = 4.74;
     const cD = cz1 - cz0; // 0.34
