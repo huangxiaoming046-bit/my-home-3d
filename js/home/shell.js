@@ -1,6 +1,12 @@
 import * as THREE from 'three';
 import { GeometryBatcher } from '../furniture/casework/helpers.js';
 
+/**
+ * 爱博三村 21 号 402 · V3 精确建筑骨架与回字原木吊顶
+ * Coordinate system:
+ *   Origin (0, 0, 0) = NW interior corner of My Room
+ *   +x East (0..10.27m), +z South (0..10.15m), +y Up (0..2.75m)
+ */
 export function buildHomeShell(ctx) {
   const root = new THREE.Group();
   root.name = 'HomeShell';
@@ -8,367 +14,730 @@ export function buildHomeShell(ctx) {
 
   const H = 2.75;
   const batch = new GeometryBatcher(ctx);
+  // Dedicated non-shadow-casting batch for translucent frosted glass / outer glazing details
+  const glassNoShadow = new THREE.Group();
+  glassNoShadow.name = 'ShellTranslucentGlass';
+  root.add(glassNoShadow);
 
-  // ---------- helpers ----------
-  const addWallSegment = (x1, z1, x2, z2, y0 = 0, y1 = H, mat = 'wall_paint', thick = 0.24) => {
-    const dx = x2 - x1, dz = z2 - z1;
-    const len = Math.hypot(dx, dz);
-    if (len < 1e-4) return;
-    const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2, cy = (y0 + y1) / 2;
-    const h = y1 - y0;
-    const ang = Math.atan2(dx, dz); // rotation around Y so box depth aligns with segment
-    // Box: width = thick, height = h, depth = len
-    batch.addBox(mat, thick, h, len, {
-      pos: [cx, cy, cz],
-      rot: [0, ang, 0],
-      radius: 0.004
+  // ---------- EXACT AXIS-ALIGNED HELPERS ----------
+  const addBoxBounds = (mat, x1, y1, z1, x2, y2, z2, opts = {}) => {
+    const w = x2 - x1;
+    const h = y2 - y1;
+    const d = z2 - z1;
+    if (w < 1e-4 || h < 1e-4 || d < 1e-4) return;
+    batch.addBox(mat, w, h, d, {
+      pos: [(x1 + x2) * 0.5, (y1 + y2) * 0.5, (z1 + z2) * 0.5],
+      radius: opts.radius !== undefined ? opts.radius : 0.0025,
+      ...opts,
     });
   };
 
+  const addWall = (x1, z1, x2, z2, y0 = 0, y1 = H, mat = 'wall_paint') => {
+    addBoxBounds(mat, x1, y0, z1, x2, y1, z2, { radius: 0.0025 });
+  };
+
+  // Flush zero-step floor slab (top surface strictly at y = 0.00)
   const addFloor = (mat, x1, z1, x2, z2) => {
-    const w = x2 - x1, d = z2 - z1;
-    batch.addBox(mat, w, 0.04, d, {
-      pos: [(x1 + x2) / 2, -0.02, (z1 + z2) / 2],
-      radius: 0.002
-    });
+    addBoxBounds(mat, x1, -0.04, z1, x2, 0.0, z2, { radius: 0.001, segments: 1 });
   };
 
-  const addBaseboard = (x1, z1, x2, z2) => {
-    const dx = x2 - x1, dz = z2 - z1;
-    const len = Math.hypot(dx, dz);
-    if (len < 1e-4) return;
-    const ang = Math.atan2(dx, dz);
-    batch.addBox('trim_teak', 0.02, 0.075, len, {
-      pos: [(x1 + x2) / 2, 0.0375, (z1 + z2) / 2],
-      rot: [0, ang, 0],
-      radius: 0.003
-    });
+  // Slim crisp teak baseboard (h = 65mm, t = 14mm)
+  const addBaseboard = (x1, z1, x2, z2, h = 0.065) => {
+    addBoxBounds('trim_teak', x1, 0, z1, x2, h, z2, { radius: 0.0015, segments: 1 });
   };
 
-  const addWindowFrame = (x1, z1, x2, z2, y0, y1, mullions = 2, glassMat = 'glass_clear') => {
-    const dx = x2 - x1, dz = z2 - z1;
-    const len = Math.hypot(dx, dz);
-    const ang = Math.atan2(dx, dz);
-    const cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
+  // Translucent glass pane that never casts harsh opaque shadows
+  const addFrostedPane = (matKey, w, h, d, pos, rot = [0, 0, 0]) => {
+    const geo = new THREE.BoxGeometry(w, h, d);
+    const mesh = new THREE.Mesh(geo, ctx.mat(matKey));
+    mesh.position.set(pos[0], pos[1], pos[2]);
+    mesh.rotation.set(rot[0], rot[1], rot[2]);
+    mesh.castShadow = false;
+    mesh.receiveShadow = false;
+    glassNoShadow.add(mesh);
+    return mesh;
+  };
+
+  // Standard framed window (axis: 'x' spans along X, 'z' spans along Z)
+  const addWindow = ({
+    axis = 'x',
+    p1,
+    p2,
+    fixed,
+    y0,
+    y1,
+    mullions = 2,
+    frameMat = 'wood_golden_teak',
+    glassMat = 'glass_clear',
+    depth = 0.055,
+    frameW = 0.042,
+  }) => {
+    const len = p2 - p1;
     const h = y1 - y0;
-    const cy = (y0 + y1) / 2;
-    // frame perimeter
-    batch.addBox('wood_golden_teak', 0.06, 0.06, len, { pos: [cx, y0 + 0.03, cz], rot: [0, ang, 0], radius: 0.004 });
-    batch.addBox('wood_golden_teak', 0.06, 0.06, len, { pos: [cx, y1 - 0.03, cz], rot: [0, ang, 0], radius: 0.004 });
-    // vertical mullions
-    for (let i = 0; i <= mullions; i++) {
-      const t = i / mullions;
-      const px = x1 + dx * t, pz = z1 + dz * t;
-      batch.addBox('wood_golden_teak', 0.05, h, 0.05, { pos: [px, cy, pz], rot: [0, ang, 0], radius: 0.003 });
+    const mid = (p1 + p2) * 0.5;
+    const cy = (y0 + y1) * 0.5;
+
+    if (axis === 'x') {
+      // top & bottom frame
+      batch.addBox(frameMat, len, frameW, depth, { pos: [mid, y0 + frameW * 0.5, fixed], radius: 0.002 });
+      batch.addBox(frameMat, len, frameW, depth, { pos: [mid, y1 - frameW * 0.5, fixed], radius: 0.002 });
+      // mullions
+      for (let i = 0; i <= mullions; i++) {
+        const px = p1 + (len * i) / mullions;
+        batch.addBox(frameMat, frameW * 0.9, h, depth * 0.96, { pos: [px, cy, fixed], radius: 0.002 });
+      }
+      if (glassMat === 'glass_fluted') {
+        addFrostedPane(glassMat, len - frameW, h - frameW, 0.012, [mid, cy, fixed]);
+      } else {
+        batch.addBox(glassMat, len - frameW, h - frameW, 0.010, { pos: [mid, cy, fixed], radius: 0.001, segments: 1 });
+      }
+    } else {
+      batch.addBox(frameMat, depth, frameW, len, { pos: [fixed, y0 + frameW * 0.5, mid], radius: 0.002 });
+      batch.addBox(frameMat, depth, frameW, len, { pos: [fixed, y1 - frameW * 0.5, mid], radius: 0.002 });
+      for (let i = 0; i <= mullions; i++) {
+        const pz = p1 + (len * i) / mullions;
+        batch.addBox(frameMat, depth * 0.96, h, frameW * 0.9, { pos: [fixed, cy, pz], radius: 0.002 });
+      }
+      if (glassMat === 'glass_fluted') {
+        addFrostedPane(glassMat, 0.012, h - frameW, len - frameW, [fixed, cy, mid]);
+      } else {
+        batch.addBox(glassMat, 0.010, h - frameW, len - frameW, { pos: [fixed, cy, mid], radius: 0.001, segments: 1 });
+      }
     }
-    // glass pane
-    batch.addBox(glassMat, 0.012, h - 0.12, len - 0.12, { pos: [cx, cy, cz], rot: [0, ang, 0], radius: 0.001 });
   };
 
-  // ---------- FLOORS ----------
-  // floor_teak zones
-  addFloor('floor_teak', 0.00, 0.00, 2.77, 4.35);       // My Room
-  addFloor('floor_teak', 2.77, 0.00, 6.90, 8.75);       // Living + Hall + Foyer + Dining
-  addFloor('floor_teak', 0.54, 4.59, 3.13, 6.11);       // Foyer
-  addFloor('floor_teak', 6.90, 0.66, 10.27, 4.26);      // Elder Room
-  addFloor('floor_teak', 6.02, 7.65, 10.27, 10.15);     // Master Bedroom
-  addFloor('floor_teak', 7.55, 6.49, 10.27, 7.65);      // Master Bedroom extension
+  // Architectural wood panel door with recessed shadowline frame, casing, and brass lever handle
+  const addSwingDoor = ({
+    hingeX,
+    hingeZ,
+    axis,      // 'x' = closed leaf runs along +X; 'z' = closed leaf runs along +Z
+    width,
+    height = 2.08,
+    wallThick = 0.24,
+    angleDeg = 0, // Three.js Y rotation around hinge
+    mat = 'wood_golden_teak',
+    casingMat = 'trim_teak',
+    glassLeaf = false,
+  }) => {
+    const rad = (angleDeg * Math.PI) / 180;
+    const leafThick = 0.042;
+    const frameD = wallThick + 0.022;
+    const casingW = 0.048;
 
-  // tile_terrazzo zones
-  addFloor('tile_terrazzo', 0.54, 6.11, 2.89, 10.15);   // Kitchen
-  addFloor('tile_terrazzo', 3.13, 8.75, 5.78, 10.15);   // South Service Balcony
-  addFloor('tile_terrazzo', 6.90, 4.50, 10.27, 6.25);   // Public Bath
-  addFloor('tile_terrazzo', 6.02, 6.49, 7.55, 7.65);    // Master Bath
+    // Casing jambs & lintel
+    if (axis === 'z') {
+      // Opening runs along Z (door in X-normal wall)
+      batch.addBox(casingMat, frameD, height + 0.02, casingW, { pos: [hingeX, height * 0.5, hingeZ], radius: 0.002 });
+      batch.addBox(casingMat, frameD, height + 0.02, casingW, { pos: [hingeX, height * 0.5, hingeZ + width], radius: 0.002 });
+      batch.addBox(casingMat, frameD, casingW, width + casingW * 1.4, { pos: [hingeX, height + casingW * 0.35, hingeZ + width * 0.5], radius: 0.002 });
 
-  // ---------- EXTERIOR WALLS ----------
-  // My Room West
-  addWallSegment(-0.24, -0.24, -0.24, 4.59, 0, H, 'wall_paint', 0.24);
-  // My Room North (solid parts)
-  addWallSegment(0.00, -0.12, 0.68, -0.12, 0, H, 'wall_paint', 0.24);
-  addWallSegment(2.09, -0.12, 2.77, -0.12, 0, H, 'wall_paint', 0.24);
-  // My Room North bay window opening lintel & sill
-  addWallSegment(0.68, -0.12, 2.09, -0.12, 2.35, H, 'wall_paint', 0.24);
-  addWallSegment(0.68, -0.12, 2.09, -0.12, 0, 0.50, 'wall_paint', 0.24);
-  // Bay alcove My Room
-  addWallSegment(0.68, -0.80, 0.68, 0.00, 0, H, 'wall_paint', 0.12);
-  addWallSegment(2.09, -0.80, 2.09, 0.00, 0, H, 'wall_paint', 0.12);
-  addWallSegment(0.68, -0.80, 2.09, -0.80, 2.35, H, 'wall_paint', 0.12);
-  addWallSegment(0.68, -0.80, 2.09, -0.80, 0, 0.50, 'wall_paint', 0.12);
-  // teak sill cap
-  batch.addBox('wood_golden_teak', 1.41, 0.04, 0.80, { pos: [1.385, 0.52, -0.40], radius: 0.004 });
-  // north window glass + mullions
-  addWindowFrame(0.68, -0.78, 2.09, -0.78, 0.50, 2.35, 2, 'glass_clear');
+      const leafW = width - 0.036;
+      const leafH = height - 0.025;
+      const midDist = leafW * 0.5;
+      const cx = hingeX + Math.sin(rad) * midDist;
+      const cz = hingeZ + 0.018 + Math.cos(rad) * midDist;
 
-  // Living Room North wall
-  addWallSegment(2.77, -0.12, 3.55, -0.12, 0, H, 'wall_paint', 0.24);
-  addWallSegment(6.15, -0.12, 6.90, -0.12, 0, H, 'wall_paint', 0.24);
-  addWallSegment(3.55, -0.12, 6.15, -0.12, 2.45, H, 'wall_paint', 0.24);
-  addWallSegment(3.55, -0.12, 6.15, -0.12, 0, 0.15, 'wall_paint', 0.24);
-  addWindowFrame(3.55, -0.10, 6.15, -0.10, 0.15, 2.45, 3, 'glass_clear');
-  // sheer curtains
-  batch.addBox('fabric_linen_oat', 0.35, 2.30, 0.06, { pos: [3.72, 1.30, -0.02], radius: 0.01 });
-  batch.addBox('fabric_linen_oat', 0.35, 2.30, 0.06, { pos: [5.98, 1.30, -0.02], radius: 0.01 });
-  // rattan valance
-  batch.addBox('rattan_weave', 2.60, 0.37, 0.08, { pos: [4.85, 2.265, -0.02], radius: 0.01 });
+      if (glassLeaf) {
+        // Slim teak perimeter frame + frosted fluted glass core
+        const stile = 0.068;
+        batch.addBox(mat, leafThick, leafH, stile, { pos: [hingeX + Math.sin(rad) * (stile * 0.5), leafH * 0.5 + 0.01, hingeZ + 0.018 + Math.cos(rad) * (stile * 0.5)], rot: [0, rad, 0], radius: 0.003 });
+        batch.addBox(mat, leafThick, leafH, stile, { pos: [hingeX + Math.sin(rad) * (leafW - stile * 0.5), leafH * 0.5 + 0.01, hingeZ + 0.018 + Math.cos(rad) * (leafW - stile * 0.5)], rot: [0, rad, 0], radius: 0.003 });
+        batch.addBox(mat, leafThick, stile + 0.04, leafW, { pos: [cx, (stile + 0.04) * 0.5 + 0.01, cz], rot: [0, rad, 0], radius: 0.003 });
+        batch.addBox(mat, leafThick, stile, leafW, { pos: [cx, leafH - stile * 0.5 + 0.01, cz], rot: [0, rad, 0], radius: 0.003 });
+        addFrostedPane('glass_fluted', 0.014, leafH - stile * 2 - 0.03, leafW - stile * 2 + 0.01, [cx, leafH * 0.5 + 0.03, cz], [0, rad, 0]);
+      } else {
+        batch.addBox(mat, leafThick, leafH, leafW, { pos: [cx, leafH * 0.5 + 0.01, cz], rot: [0, rad, 0], radius: 0.003 });
+        // Subtle recessed decorative trim frame on both faces
+        const hDist = leafW - 0.11;
+        const hx = hingeX + Math.sin(rad) * hDist;
+        const hz = hingeZ + 0.018 + Math.cos(rad) * hDist;
+        // Satin brass lever handle on both sides
+        const nx = Math.cos(rad);
+        const nz = -Math.sin(rad);
+        for (const side of [-1, 1]) {
+          batch.addCylinder('metal_brass', 0.016, 0.016, 0.012, 12, {
+            pos: [hx + nx * side * (leafThick * 0.5 + 0.006), 0.98, hz + nz * side * (leafThick * 0.5 + 0.006)],
+            rot: [0, rad, Math.PI * 0.5],
+          });
+          batch.addBox('metal_brass', 0.014, 0.014, 0.105, {
+            pos: [hx + nx * side * (leafThick * 0.5 + 0.032) - Math.sin(rad) * 0.04, 0.98, hz + nz * side * (leafThick * 0.5 + 0.032) - Math.cos(rad) * 0.04],
+            rot: [0, rad, 0],
+            radius: 0.003,
+          });
+        }
+      }
+    } else {
+      // Opening runs along X (door in Z-normal wall)
+      batch.addBox(casingMat, casingW, height + 0.02, frameD, { pos: [hingeX, height * 0.5, hingeZ], radius: 0.002 });
+      batch.addBox(casingMat, casingW, height + 0.02, frameD, { pos: [hingeX + width, height * 0.5, hingeZ], radius: 0.002 });
+      batch.addBox(casingMat, width + casingW * 1.4, casingW, frameD, { pos: [hingeX + width * 0.5, height + casingW * 0.35, hingeZ], radius: 0.002 });
 
-  // NE Bedroom North wall
-  addWallSegment(6.90, 0.54, 7.55, 0.54, 0, H, 'wall_paint', 0.24);
-  addWallSegment(9.60, 0.54, 10.27, 0.54, 0, H, 'wall_paint', 0.24);
-  addWallSegment(7.55, 0.54, 9.60, 0.54, 2.35, H, 'wall_paint', 0.24);
-  addWallSegment(7.55, 0.54, 9.60, 0.54, 0, 0.48, 'wall_paint', 0.24);
-  // bay alcove NE
-  addWallSegment(7.55, -0.04, 7.55, 0.66, 0, H, 'wall_paint', 0.12);
-  addWallSegment(9.60, -0.04, 9.60, 0.66, 0, H, 'wall_paint', 0.12);
-  addWallSegment(7.55, -0.04, 9.60, -0.04, 2.35, H, 'wall_paint', 0.12);
-  addWallSegment(7.55, -0.04, 9.60, -0.04, 0, 0.48, 'wall_paint', 0.12);
-  batch.addBox('wood_golden_teak', 2.05, 0.04, 0.70, { pos: [8.575, 0.50, 0.31], radius: 0.004 });
-  addWindowFrame(7.55, -0.02, 9.60, -0.02, 0.48, 2.35, 2, 'glass_clear');
+      const leafW = width - 0.036;
+      const leafH = height - 0.025;
+      const midDist = leafW * 0.5;
+      // Rotate (+1,0,0) around Y by rad -> (cos(rad), 0, -sin(rad))
+      const cx = hingeX + 0.018 + Math.cos(rad) * midDist;
+      const cz = hingeZ - Math.sin(rad) * midDist;
 
-  // East Exterior Wall
-  addWallSegment(10.39, 0.42, 10.39, 10.39, 0, H, 'wall_paint', 0.24);
-  // small frosted high window in Public Bath
-  addWallSegment(10.39, 5.45, 10.39, 6.05, 0, 1.55, 'wall_paint', 0.24);
-  addWallSegment(10.39, 5.45, 10.39, 6.05, 2.25, H, 'wall_paint', 0.24);
-  addWindowFrame(10.39, 5.45, 10.39, 6.05, 1.55, 2.25, 1, 'glass_fluted');
+      batch.addBox(mat, leafW, leafH, leafThick, { pos: [cx, leafH * 0.5 + 0.01, cz], rot: [0, rad, 0], radius: 0.003 });
 
-  // Master Bedroom South wall
-  addWallSegment(5.78, 10.27, 7.67, 10.27, 0, H, 'wall_paint', 0.24);
-  addWallSegment(10.15, 10.27, 10.27, 10.27, 0, H, 'wall_paint', 0.24);
-  addWallSegment(7.67, 10.27, 10.15, 10.27, 2.35, H, 'wall_paint', 0.24);
-  addWallSegment(7.67, 10.27, 10.15, 10.27, 0, 0.48, 'wall_paint', 0.24);
-  // bay alcove Master
-  addWallSegment(7.67, 10.15, 7.67, 10.85, 0, H, 'wall_paint', 0.12);
-  addWallSegment(10.15, 10.15, 10.15, 10.85, 0, H, 'wall_paint', 0.12);
-  addWallSegment(7.67, 10.85, 10.15, 10.85, 2.35, H, 'wall_paint', 0.12);
-  addWallSegment(7.67, 10.85, 10.15, 10.85, 0, 0.48, 'wall_paint', 0.12);
-  batch.addBox('wood_golden_teak', 2.48, 0.04, 0.70, { pos: [8.91, 0.50, 10.50], radius: 0.004 });
-  addWindowFrame(7.67, 10.83, 10.15, 10.83, 0.48, 2.35, 2, 'glass_clear');
+      const hDist = leafW - 0.11;
+      const hx = hingeX + 0.018 + Math.cos(rad) * hDist;
+      const hz = hingeZ - Math.sin(rad) * hDist;
+      const nx = Math.sin(rad);
+      const nz = Math.cos(rad);
+      for (const side of [-1, 1]) {
+        batch.addBox('metal_brass', 0.032, 0.032, 0.012, {
+          pos: [hx + nx * side * (leafThick * 0.5 + 0.006), 0.98, hz + nz * side * (leafThick * 0.5 + 0.006)],
+          rot: [0, rad, 0],
+          radius: 0.005,
+        });
+        batch.addBox('metal_brass', 0.105, 0.014, 0.014, {
+          pos: [hx + nx * side * (leafThick * 0.5 + 0.032) - Math.cos(rad) * 0.04, 0.98, hz + nz * side * (leafThick * 0.5 + 0.032) + Math.sin(rad) * 0.04],
+          rot: [0, rad, 0],
+          radius: 0.003,
+        });
+      }
+    }
+  };
 
-  // South Service Balcony South wall
-  addWallSegment(3.13, 10.27, 3.30, 10.27, 0, H, 'wall_paint', 0.24);
-  addWallSegment(5.60, 10.27, 5.78, 10.27, 0, H, 'wall_paint', 0.24);
-  addWallSegment(3.30, 10.27, 5.60, 10.27, 2.45, H, 'wall_paint', 0.24);
-  addWallSegment(3.30, 10.27, 5.60, 10.27, 0, 0.95, 'wall_paint', 0.24);
-  addWindowFrame(3.30, 10.25, 5.60, 10.25, 0.95, 2.45, 2, 'glass_clear');
+  // =========================================================================
+  // 1. FLUSH ZERO-STEP FLOORS (y: -0.04..0.00, non-overlapping!)
+  // =========================================================================
+  // --- Teak Floors (`floor_teak`) ---
+  addFloor('floor_teak', 0.00, 0.00, 2.77, 4.35);   // My Room
+  addFloor('floor_teak', 2.77, 2.13, 3.01, 2.95);   // My Room doorway threshold
+  addFloor('floor_teak', 1.85, 4.40, 2.85, 4.72);   // Under foyer rattan shoe cabinet
+  addFloor('floor_teak', 3.01, -0.32, 6.66, 4.95);  // Living Room + north portal floor
+  addFloor('floor_teak', 3.01, 4.59, 3.05, 4.72);   // Tiny foyer NE strip
+  addFloor('floor_teak', 3.05, 4.95, 6.02, 6.00);   // Foyer-to-Living & west corridor
+  addFloor('floor_teak', 6.02, 4.95, 8.35, 5.55);   // East Corridor mid
+  addFloor('floor_teak', 6.66, 4.50, 8.35, 4.95);   // Corridor in front of Elder & Wet Bath
+  addFloor('floor_teak', 6.90, 4.26, 7.72, 4.50);   // Elder Room door threshold
+  addFloor('floor_teak', 6.02, 5.55, 7.55, 6.33);   // Open Dry Vanity floor
+  addFloor('floor_teak', 7.55, 5.55, 8.35, 6.45);   // Corridor south + Master entry threshold
+  addFloor('floor_teak', 3.05, 6.00, 3.13, 6.11);   // Kitchen/Foyer NE corner strip
+  addFloor('floor_teak', 3.13, 6.00, 5.78, 8.75);   // Dining Room
+  addFloor('floor_teak', 5.78, 6.00, 6.02, 6.33);   // Beside dry vanity end-wall
+  addFloor('floor_teak', 6.90, 0.66, 10.27, 4.26);  // Elder Room
+  addFloor('floor_teak', 6.02, 7.65, 7.55, 9.65);   // Master West Alcove
+  addFloor('floor_teak', 7.55, 6.45, 10.27, 10.15); // Master Main Suite
+  addFloor('floor_teak', 7.45, 6.48, 7.55, 7.12);   // Master Toilet doorway threshold
 
-  // Kitchen South wall
-  addWallSegment(0.30, 10.27, 1.35, 10.27, 0, H, 'wall_paint', 0.24);
-  addWallSegment(2.55, 10.27, 3.13, 10.27, 0, H, 'wall_paint', 0.24);
-  addWallSegment(1.35, 10.27, 2.55, 10.27, 2.25, H, 'wall_paint', 0.24);
-  addWallSegment(1.35, 10.27, 2.55, 10.27, 0, 0.95, 'wall_paint', 0.24);
-  addWindowFrame(1.35, 10.25, 2.55, 10.25, 0.95, 2.25, 1, 'glass_clear');
+  // --- Foyer 1.2m Flush Dust Zone (`tile_slate_gray`) ---
+  addFloor('tile_slate_gray', 1.85, 4.72, 3.05, 6.00);
+  addFloor('tile_slate_gray', 1.65, 5.02, 1.85, 5.95); // Entry door threshold stone
+  addFloor('tile_slate_gray', 1.85, 6.00, 3.05, 6.11); // Kitchen threshold apron
+  // Brushed brass flush transition strip at x = 3.05 (15mm wide, 1mm proud)
+  addBoxBounds('metal_brass', 3.0425, -0.001, 4.72, 3.0575, 0.002, 6.00, { radius: 0.0005, segments: 1 });
+  // Slim brass edge at foyer-to-kitchen north opening
+  addBoxBounds('metal_brass', 2.00, -0.001, 6.098, 2.92, 0.002, 6.112, { radius: 0.0005, segments: 1 });
 
-  // Kitchen West Exterior Wall
-  addWallSegment(0.42, 5.87, 0.42, 10.39, 0, H, 'wall_paint', 0.24);
+  // --- Terrazzo Wet & Utility Floors (`tile_terrazzo`) ---
+  addFloor('tile_terrazzo', 1.35, 6.11, 2.89, 8.55);  // Kitchen North
+  addFloor('tile_terrazzo', 0.54, 8.55, 2.89, 10.15); // Kitchen South stepped
+  addFloor('tile_terrazzo', 3.13, 8.75, 5.78, 10.15); // Service Balcony
+  addFloor('tile_terrazzo', 8.35, 4.50, 10.27, 6.25); // Public Wet Bath
+  addFloor('tile_terrazzo', 6.02, 6.48, 7.45, 7.65);  // Master Toilet
 
-  // Foyer West Entry Wall
-  addWallSegment(0.42, 4.35, 0.42, 4.95, 0, H, 'wall_paint', 0.24);
-  addWallSegment(0.42, 5.90, 0.42, 6.11, 0, H, 'wall_paint', 0.24);
-  addWallSegment(0.42, 4.95, 0.42, 5.90, 2.12, H, 'wall_paint', 0.24);
-  // Entry door
-  batch.addBox('wood_teak_brown', 0.06, 2.10, 0.93, { pos: [0.42, 1.05, 5.425], radius: 0.006 });
-  batch.addCylinder('metal_brass', 0.02, 0.02, 0.14, 12, { pos: [0.48, 1.05, 5.80], rot: [0, 0, Math.PI / 2] });
-  batch.addBox('trim_teak', 0.08, 0.02, 0.95, { pos: [0.42, 0.01, 5.425], radius: 0.002 });
+  // =========================================================================
+  // 2. MY ROOM (0..2.77, 0..4.35) & SHARED WALL
+  // =========================================================================
+  addWall(-0.24, -0.24, 0.00, 4.59);                  // West exterior wall
+  addWall(0.00, -0.24, 0.68, 0.00);                   // North wall left
+  addWall(2.09, -0.24, 2.77, 0.00);                   // North wall right
+  addWall(0.68, -0.24, 2.09, 0.00, 2.35, H);          // Bay opening lintel
+  addWall(0.68, -0.24, 2.09, 0.00, 0.0, 0.50);        // Bay opening apron
+  // North bay alcove
+  addWall(0.56, -0.86, 0.68, 0.00);
+  addWall(2.09, -0.86, 2.21, 0.00);
+  addWall(0.56, -0.86, 2.21, -0.74, 0.0, 0.50);
+  addWall(0.56, -0.86, 2.21, -0.74, 2.35, H);
+  // Bay teak sill cap + window frame
+  addBoxBounds('wood_golden_teak', 0.68, 0.48, -0.74, 2.09, 0.52, 0.00, { radius: 0.004 });
+  addWindow({ axis: 'x', p1: 0.68, p2: 2.09, fixed: -0.78, y0: 0.50, y1: 2.35, mullions: 2 });
 
-  // ---------- INTERIOR WALLS ----------
-  // My Room South Wall
-  addWallSegment(0.00, 4.47, 3.01, 4.47, 0, H, 'wall_paint', 0.24);
-  // My Room / Living Wall
-  addWallSegment(2.89, 0.00, 2.89, 2.13, 0, H, 'wall_paint', 0.24);
-  addWallSegment(2.89, 2.95, 2.89, 4.35, 0, H, 'wall_paint', 0.24);
-  addWallSegment(2.89, 2.13, 2.89, 2.95, 2.08, H, 'wall_paint', 0.24);
-  // door casing + leaf opened 40° into My Room
-  batch.addBox('wood_golden_teak', 0.06, 2.10, 0.06, { pos: [2.89, 1.05, 2.13], radius: 0.004 });
-  batch.addBox('wood_golden_teak', 0.06, 2.10, 0.06, { pos: [2.89, 1.05, 2.95], radius: 0.004 });
-  batch.addBox('wood_golden_teak', 0.06, 0.06, 0.82, { pos: [2.89, 2.08, 2.54], radius: 0.004 });
-  // door leaf opened 40° into My Room (hinge at z=2.13)
-  const leafAng = -Math.PI * 40 / 180;
-  batch.addBox('wood_golden_teak', 0.04, 2.04, 0.80, {
-    pos: [2.89 - Math.sin(leafAng) * 0.40, 1.02, 2.13 + Math.cos(leafAng) * 0.40],
-    rot: [0, leafAng, 0], radius: 0.004
+  // My Room South wall & Foyer shoe cabinet alcove
+  addWall(0.00, 4.35, 1.85, 4.59);                    // South solid wall
+  addWall(1.85, 4.28, 2.85, 4.40);                    // Shoe-cabinet back wall
+  addWall(2.85, 4.35, 3.01, 4.78);                    // Shoe-cabinet east end-pier
+
+  // My Room / Living shared wall (x: 2.77..3.01, z: -0.45..4.35)
+  addWall(2.77, -0.45, 3.01, 2.13);
+  addWall(2.77, 2.95, 3.01, 4.35);
+  addWall(2.77, 2.13, 3.01, 2.95, 2.10, H);           // Door lintel
+  // Door swung 42° into My Room (-x, +z)
+  addSwingDoor({
+    hingeX: 2.89,
+    hingeZ: 2.13,
+    axis: 'z',
+    width: 0.82,
+    height: 2.10,
+    wallThick: 0.24,
+    angleDeg: -42,
+    mat: 'wood_golden_teak',
+    casingMat: 'trim_teak',
   });
 
-  // Kitchen North Wall
-  addWallSegment(0.54, 5.99, 1.95, 5.99, 0, H, 'wall_paint', 0.24);
-  addWallSegment(2.80, 5.99, 3.13, 5.99, 0, H, 'wall_paint', 0.24);
-  addWallSegment(1.95, 5.99, 2.80, 5.99, 2.08, H, 'wall_paint', 0.24);
-  // kitchen door frame + fluted glass door slightly open
-  batch.addBox('wood_golden_teak', 0.06, 2.10, 0.06, { pos: [1.95, 1.05, 5.99], radius: 0.004 });
-  batch.addBox('wood_golden_teak', 0.06, 2.10, 0.06, { pos: [2.80, 1.05, 5.99], radius: 0.004 });
-  batch.addBox('wood_golden_teak', 0.06, 0.06, 0.85, { pos: [2.375, 2.08, 5.99], radius: 0.004 });
-  const kAng = Math.PI * 15 / 180;
-  batch.addBox('glass_fluted', 0.03, 2.00, 0.78, {
-    pos: [1.95 + Math.sin(kAng) * 0.39, 1.02, 5.99 + Math.cos(kAng) * 0.39],
-    rot: [0, kAng, 0], radius: 0.002
+  // =========================================================================
+  // 3. FOYER WEST ENTRY WALL (x: 1.65..1.85, z: 4.59..6.11)
+  // =========================================================================
+  addWall(1.65, 4.59, 1.85, 5.02);                    // West short pier
+  addWall(1.65, 5.95, 1.85, 6.11);                    // South short jamb
+  addWall(1.65, 5.02, 1.85, 5.95, 2.12, H);           // Entry door lintel
+  // Entry door leaf, frosted sidelight, white casing & smart lock are built in foyerAndCorridor.js
+
+  // =========================================================================
+  // 4. LIVING ROOM NORTH BALCONY PORTAL & HERO HORIZONTAL WOOD BLINDS
+  // =========================================================================
+  addWall(2.77, -0.52, 3.35, -0.32);                  // North west pier
+  addWall(6.30, -0.52, 6.90, -0.32);                  // North east pier
+  addWall(3.35, -0.52, 6.30, -0.32, 2.52, H);         // Top window header
+  addWall(3.35, -0.52, 6.30, -0.32, 0.0, 0.08);       // Low window sill curb
+  // Subtle misty stone window sill cap
+  addBoxBounds('stone_misty_gray', 3.35, 0.075, -0.50, 6.30, 0.095, -0.30, { radius: 0.003 });
+
+  // Wide floor-to-ceiling black-framed 3-pane picture window (x: 3.35..6.30, y: 0.08..2.52, z: -0.42)
+  addWindow({
+    axis: 'x',
+    p1: 3.35,
+    p2: 6.30,
+    fixed: -0.42,
+    y0: 0.08,
+    y1: 2.52,
+    mullions: 3,
+    frameMat: 'metal_black',
+    glassMat: 'glass_clear',
+    depth: 0.062,
+    frameW: 0.044,
   });
 
-  // Kitchen / Dining Wall
-  addWallSegment(3.01, 6.11, 3.01, 10.15, 0, H, 'wall_paint', 0.24);
+  // Hero Horizontal Dark-Walnut/Teak Venetians (38 tilted slats!)
+  // Recessed black headrail
+  addBoxBounds('metal_black', 3.36, 2.485, -0.375, 6.29, 2.535, -0.305, { radius: 0.002 });
+  // Slim bottom weighted wood rail
+  addBoxBounds('wood_teak_brown', 3.38, 0.39, -0.366, 6.27, 0.415, -0.314, { radius: 0.003 });
+  // 38 individual thin slats tilted 28° to cast daylight stripes
+  const slatCount = 38;
+  const slatY0 = 0.44;
+  const slatY1 = 2.46;
+  const slatPitch = (slatY1 - slatY0) / (slatCount - 1);
+  const slatTilt = (28 * Math.PI) / 180;
+  for (let i = 0; i < slatCount; i++) {
+    const sy = slatY0 + i * slatPitch;
+    batch.addBox('wood_teak_brown', 2.89, 0.0035, 0.052, {
+      pos: [4.825, sy, -0.34],
+      rot: [slatTilt, 0, 0],
+      radius: 0.0008,
+      segments: 1,
+    });
+  }
+  // 4 slender vertical ladder cord pairs aligned cleanly with window rhythm
+  for (const cx of [3.55, 4.333, 5.317, 6.10]) {
+    addBoxBounds('fabric_linen_oat', cx - 0.003, 0.41, -0.366, cx + 0.003, 2.49, -0.362, { radius: 0.0005, segments: 1 });
+    addBoxBounds('fabric_linen_oat', cx - 0.003, 0.41, -0.318, cx + 0.003, 2.49, -0.314, { radius: 0.0005, segments: 1 });
+  }
+  // Slim pull cord + walnut tassel + tilt wand on east end
+  batch.addCylinder('fabric_linen_oat', 0.0022, 0.0022, 1.38, 8, { pos: [6.22, 1.80, -0.305] });
+  batch.addCylinder('wood_teak_brown', 0.008, 0.011, 0.038, 10, { pos: [6.22, 1.10, -0.305] });
+  batch.addCylinder('metal_black', 0.003, 0.003, 1.15, 8, { pos: [3.43, 1.91, -0.305] });
 
-  // Dining / South Balcony Partition (3-track sliding glass)
-  addWallSegment(3.13, 8.70, 5.78, 8.70, 2.08, H, 'wall_paint', 0.12);
-  // track frame
-  batch.addBox('wood_golden_teak', 2.65, 0.06, 0.10, { pos: [4.455, 2.05, 8.70], radius: 0.004 });
-  batch.addBox('wood_golden_teak', 2.65, 0.04, 0.10, { pos: [4.455, 0.02, 8.70], radius: 0.004 });
-  // 3 panels: west closed, center open (slid), east closed
-  batch.addBox('glass_clear', 0.86, 1.98, 0.03, { pos: [3.60, 1.04, 8.68], radius: 0.002 });
-  batch.addBox('wood_golden_teak', 0.86, 0.05, 0.05, { pos: [3.60, 2.02, 8.68], radius: 0.003 });
-  batch.addBox('wood_golden_teak', 0.86, 0.05, 0.05, { pos: [3.60, 0.06, 8.68], radius: 0.003 });
-  // center panel slid open (stacked behind west)
-  batch.addBox('glass_clear', 0.86, 1.98, 0.03, { pos: [3.60, 1.04, 8.72], radius: 0.002 });
-  // east panel closed
-  batch.addBox('glass_clear', 0.86, 1.98, 0.03, { pos: [5.30, 1.04, 8.68], radius: 0.002 });
-  batch.addBox('wood_golden_teak', 0.86, 0.05, 0.05, { pos: [5.30, 2.02, 8.68], radius: 0.003 });
-  batch.addBox('wood_golden_teak', 0.86, 0.05, 0.05, { pos: [5.30, 0.06, 8.68], radius: 0.003 });
+  // Outside Courtyard Green Backdrop (calm sunlit courtyard nature outside the north window)
+  addBoxBounds('wall_microcement', 2.40, -0.05, -1.75, 7.20, 2.95, -1.62, { radius: 0.004, segments: 1 });
+  addBoxBounds('tile_slate_gray', 2.60, -0.05, -1.62, 7.00, 0.02, -0.50, { radius: 0.002, segments: 1 });
+  // Low stone planter trough & soil strip
+  addBoxBounds('stone_misty_gray', 2.85, 0.02, -1.42, 6.80, 0.34, -0.96, { radius: 0.008 });
+  addBoxBounds('soil', 2.92, 0.30, -1.36, 6.73, 0.35, -1.02, { radius: 0.003 });
+  // 2 minimalist Japanese maple / bamboo foliage silhouettes
+  const addCourtyardTree = (tx, tz, scaleH = 1.0, seed = 0) => {
+    // 3 slender bamboo/maple stems
+    const stems = [
+      { ox: 0.0, oz: 0.0, h: 1.95 * scaleH, rx: 0.04, rz: -0.06 },
+      { ox: -0.14, oz: 0.05, h: 1.65 * scaleH, rx: -0.05, rz: 0.12 },
+      { ox: 0.13, oz: -0.04, h: 1.78 * scaleH, rx: 0.06, rz: -0.10 },
+    ];
+    for (let s = 0; s < stems.length; s++) {
+      const st = stems[s];
+      const baseX = tx + st.ox;
+      const baseZ = tz + st.oz;
+      batch.addCylinder('wood_teak_brown', 0.011, 0.022, st.h, 8, {
+        pos: [baseX, 0.33 + st.h * 0.5, baseZ],
+        rot: [st.rx, 0, st.rz],
+      });
+      // Delicate layered leaf tufts
+      const tipX = baseX - Math.sin(st.rz) * st.h * 0.92;
+      const tipY = 0.33 + st.h * 0.88;
+      const tipZ = baseZ + Math.sin(st.rx) * st.h * 0.92;
+      for (let l = 0; l < 6; l++) {
+        const a = ((l * 60 + s * 25 + seed) * Math.PI) / 180;
+        const rOff = 0.08 + (l % 2) * 0.09;
+        const ly = tipY - (l % 3) * 0.16;
+        batch.addSphere('plant_leaf', 0.12 + (l % 2) * 0.04, 10, 8, {
+          pos: [tipX + Math.cos(a) * rOff, ly, tipZ + Math.sin(a) * rOff * 0.6],
+          scale: [1.35, 0.42, 0.95],
+          rot: [(l % 2 ? 0.18 : -0.14), a, (l % 3 - 1) * 0.18],
+        });
+      }
+    }
+  };
+  addCourtyardTree(3.92, -1.20, 1.05, 10);
+  addCourtyardTree(5.68, -1.18, 0.96, 42);
+  // Soft low ornamental grasses along courtyard trough
+  for (let gx = 3.15; gx <= 6.50; gx += 0.34) {
+    batch.addSphere('plant_leaf', 0.14, 8, 6, {
+      pos: [gx, 0.48 + ((Math.round(gx * 10) % 3) * 0.05), -1.18],
+      scale: [1.2, 0.85, 0.75],
+    });
+  }
 
-  // Living / Elder Room Wall
-  addWallSegment(6.78, 0.00, 6.78, 3.30, 0, H, 'wall_paint', 0.24);
-  addWallSegment(6.78, 4.12, 6.78, 4.50, 0, H, 'wall_paint', 0.24);
-  addWallSegment(6.78, 3.30, 6.78, 4.12, 2.08, H, 'wall_paint', 0.24);
-  batch.addBox('wood_golden_teak', 0.06, 2.10, 0.06, { pos: [6.78, 1.05, 3.30], radius: 0.004 });
-  batch.addBox('wood_golden_teak', 0.06, 2.10, 0.06, { pos: [6.78, 1.05, 4.12], radius: 0.004 });
-  batch.addBox('wood_golden_teak', 0.06, 0.06, 0.82, { pos: [6.78, 2.08, 3.71], radius: 0.004 });
-  const eAng = Math.PI * 35 / 180;
-  batch.addBox('wood_golden_teak', 0.04, 2.04, 0.80, {
-    pos: [6.78 + Math.sin(eAng) * 0.40, 1.02, 3.30 + Math.cos(eAng) * 0.40],
-    rot: [0, eAng, 0], radius: 0.004
+  // =========================================================================
+  // 5. LIVING ROOM EAST TV WALL — SOLID ALL THE WAY TO z = 4.95!
+  // =========================================================================
+  addWall(6.66, -0.32, 6.90, 4.95);                   // Solid East TV wall
+  // Exact structural column pier (480×300mm)
+  addWall(6.18, 1.15, 6.66, 1.45, 0.0, H, 'wall_paint');
+  // Hero Warm-Gray Microcement TV Wall Cladding (15mm slab)
+  addBoxBounds('wall_microcement', 6.645, 0.0, 1.45, 6.66, 2.58, 4.95, { radius: 0.002 });
+  // Concealed top shadowline trim lip & continuous warm LED wash strip
+  addBoxBounds('metal_black', 6.592, 2.565, 1.45, 6.612, 2.585, 4.95, { radius: 0.001, segments: 1 });
+  const tvWashMat = new THREE.MeshStandardMaterial({
+    color: 0xfff3df,
+    emissive: new THREE.Color(0xffd28d),
+    emissiveIntensity: 0.38,
+    roughness: 0.35,
+  });
+  if (typeof ctx.addEmissive === 'function') {
+    ctx.addEmissive('tv_wall_wash', tvWashMat, { day: 0.35, dusk: 1.25, night: 2.2 });
+  }
+  const tvWashMesh = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.012, 3.44), tvWashMat);
+  tvWashMesh.position.set(6.615, 2.572, 3.20); // spans z: 1.48..4.92
+  tvWashMesh.castShadow = false;
+  tvWashMesh.receiveShadow = false;
+  root.add(tvWashMesh);
+
+  // =========================================================================
+  // 6. ELDER ROOM, CORRIDOR DRY VANITY & EXACT V3 TWIN BATHS
+  // =========================================================================
+  // Elder Room (6.90..10.27, 0.66..4.26)
+  addWall(6.90, 0.42, 7.55, 0.66);
+  addWall(9.60, 0.42, 10.27, 0.66);
+  addWall(7.55, 0.42, 9.60, 0.66, 2.35, H);
+  addWall(7.55, 0.42, 9.60, 0.66, 0.0, 0.48);
+  // North bay alcove
+  addWall(7.43, -0.10, 7.55, 0.66);
+  addWall(9.60, -0.10, 9.72, 0.66);
+  addWall(7.43, -0.10, 9.72, 0.02, 0.0, 0.48);
+  addWall(7.43, -0.10, 9.72, 0.02, 2.35, H);
+  addBoxBounds('wood_golden_teak', 7.55, 0.46, 0.02, 9.60, 0.50, 0.66, { radius: 0.004 });
+  addWindow({ axis: 'x', p1: 7.55, p2: 9.60, fixed: -0.02, y0: 0.48, y1: 2.35, mullions: 2 });
+
+  // East outer wall (10.27..10.51, 0.42..10.39) with Public Wet Bath high frosted window
+  addWall(10.27, 0.42, 10.51, 5.45);
+  addWall(10.27, 6.05, 10.51, 10.39);
+  addWall(10.27, 5.45, 10.51, 6.05, 0.0, 1.55);
+  addWall(10.27, 5.45, 10.51, 6.05, 2.25, H);
+  addWindow({ axis: 'z', p1: 5.45, p2: 6.05, fixed: 10.39, y0: 1.55, y1: 2.25, mullions: 1, glassMat: 'glass_fluted' });
+
+  // Elder Room South wall: SOLID ONLY x: 7.72..10.27, leaving SW doorway x: 6.90..7.72!
+  addWall(7.72, 4.26, 10.27, 4.50);
+  addWall(6.90, 4.26, 7.72, 4.50, 2.10, H);           // Door lintel
+  addSwingDoor({
+    hingeX: 6.90,
+    hingeZ: 4.38,
+    axis: 'x',
+    width: 0.82,
+    height: 2.10,
+    wallThick: 0.24,
+    angleDeg: 45, // swung 45° north (-z) into Elder Room
+    mat: 'wood_golden_teak',
+    casingMat: 'trim_teak',
   });
 
-  // Elder Room / Public Bath Wall
-  addWallSegment(6.90, 4.38, 10.27, 4.38, 0, H, 'wall_paint', 0.24);
+  // Public Wet Bath (8.35..10.27, 4.50..6.25)
+  addWall(8.35, 5.28, 8.50, 6.25);                    // West solid wall
+  addWall(8.35, 4.50, 8.50, 5.28, 2.10, H);           // Door lintel
+  addSwingDoor({
+    hingeX: 8.425,
+    hingeZ: 4.50,
+    axis: 'z',
+    width: 0.78,
+    height: 2.10,
+    wallThick: 0.15,
+    angleDeg: 18, // slightly open teak-framed frosted glass door
+    mat: 'wood_golden_teak',
+    casingMat: 'trim_teak',
+    glassLeaf: true,
+  });
+  addWall(8.35, 6.25, 10.27, 6.45);                   // South wall
+  // Interior subway tile liners in Public Wet Bath
+  addBoxBounds('tile_subway_white', 8.50, 0.0, 4.50, 10.27, 2.55, 4.515, { radius: 0.001, segments: 1 });
+  addBoxBounds('tile_subway_white', 8.50, 0.0, 6.235, 10.27, 2.55, 6.25, { radius: 0.001, segments: 1 });
+  addBoxBounds('tile_subway_white', 10.255, 0.0, 4.50, 10.27, 2.55, 5.45, { radius: 0.001, segments: 1 });
+  addBoxBounds('tile_subway_white', 10.255, 0.0, 6.05, 10.27, 2.55, 6.25, { radius: 0.001, segments: 1 });
 
-  // Public Bath Dry/Wet Partition
-  addWallSegment(8.22, 4.50, 8.22, 5.15, 0, H, 'tile_subway_white', 0.08);
-  addWallSegment(8.22, 5.95, 8.22, 6.25, 0, H, 'tile_subway_white', 0.08);
-  addWallSegment(8.22, 5.15, 8.22, 5.95, 2.08, H, 'tile_subway_white', 0.08);
-  batch.addBox('glass_fluted', 0.03, 2.00, 0.78, { pos: [8.22, 1.02, 5.55], radius: 0.002 });
+  // Corridor Open Dry Vanity End-Wall & Shared Back Wall
+  addWall(6.02, 5.55, 6.12, 6.38, 0.0, 2.65, 'wall_paint');
+  // Crisp teak trim cap framing the gallery end-wall edge
+  addBoxBounds('trim_teak', 6.018, 0.0, 5.538, 6.122, 2.662, 5.554, { radius: 0.002 });
+  addBoxBounds('trim_teak', 6.018, 2.648, 5.55, 6.122, 2.664, 6.382, { radius: 0.002 });
+  // Shared back wall between Dry Vanity and Master Toilet
+  addWall(6.02, 6.33, 7.55, 6.48);
 
-  // Public Bath South Wall
-  addWallSegment(6.90, 6.37, 7.58, 6.37, 0, H, 'wall_paint', 0.24);
-  addWallSegment(8.40, 6.37, 10.27, 6.37, 0, H, 'wall_paint', 0.24);
-  addWallSegment(7.58, 6.37, 8.40, 6.37, 2.08, H, 'wall_paint', 0.24);
-  batch.addBox('wood_golden_teak', 0.06, 2.10, 0.06, { pos: [7.58, 1.05, 6.37], radius: 0.004 });
-  batch.addBox('wood_golden_teak', 0.06, 2.10, 0.06, { pos: [8.40, 1.05, 6.37], radius: 0.004 });
-  batch.addBox('wood_golden_teak', 0.06, 0.06, 0.82, { pos: [7.99, 2.08, 6.37], radius: 0.004 });
-  const mAng = -Math.PI * 30 / 180;
-  batch.addBox('wood_golden_teak', 0.04, 2.04, 0.80, {
-    pos: [7.58 - Math.sin(mAng) * 0.40, 1.02, 6.37 + Math.cos(mAng) * 0.40],
-    rot: [0, mAng, 0], radius: 0.004
+  // Master Toilet (6.02..7.45, 6.48..7.65)
+  addWall(5.78, 6.33, 6.02, 9.85);                    // West wall (shared Dining / Master)
+  addWall(6.02, 7.53, 7.55, 7.68);                    // South wall
+  addWall(7.42, 7.12, 7.55, 7.68);                    // East solid pier
+  addWall(7.42, 6.48, 7.55, 7.12, 2.10, H);           // East doorway lintel into Master
+  // Door casing for Master Toilet opening
+  addBoxBounds('trim_teak', 7.405, 0.0, 6.48, 7.565, 2.11, 6.525, { radius: 0.002 });
+  addBoxBounds('trim_teak', 7.405, 0.0, 7.08, 7.565, 2.11, 7.125, { radius: 0.002 });
+  addBoxBounds('trim_teak', 7.405, 2.08, 6.48, 7.565, 2.125, 7.125, { radius: 0.002 });
+
+  // Master Bedroom Entry Doorway (x: 7.55..8.35, z: 6.25..6.45, y: 0..2.10)
+  addWall(7.55, 6.25, 8.35, 6.45, 2.10, H);
+  addSwingDoor({
+    hingeX: 8.35 - 0.80,
+    hingeZ: 6.35,
+    axis: 'x',
+    width: 0.80,
+    height: 2.10,
+    wallThick: 0.20,
+    angleDeg: -36, // swung 36° south (+z) into Master Suite
+    mat: 'wood_golden_teak',
+    casingMat: 'trim_teak',
   });
 
-  // Dining / Master Suite West Wall
-  addWallSegment(5.90, 6.49, 5.90, 10.15, 0, H, 'wall_paint', 0.24);
+  // Master Bedroom South Bay & West Alcove Step
+  addWall(6.02, 9.65, 7.25, 9.83, 0.0, 0.88);
+  addWall(6.02, 9.65, 7.25, 9.83, 2.25, H);
+  addWindow({ axis: 'x', p1: 6.02, p2: 7.25, fixed: 9.74, y0: 0.88, y1: 2.25, mullions: 2 });
+  addWall(7.25, 9.65, 7.67, 10.39);                   // Corner step pier
+  addWall(10.15, 10.15, 10.27, 10.39);                // SE return pier
+  addWall(7.67, 10.15, 10.15, 10.39, 0.0, 0.48);
+  addWall(7.67, 10.15, 10.15, 10.39, 2.35, H);
+  // South bay alcove
+  addWall(7.55, 10.15, 7.67, 10.91);
+  addWall(10.15, 10.15, 10.27, 10.91);
+  addWall(7.55, 10.79, 10.27, 10.91, 0.0, 0.48);
+  addWall(7.55, 10.79, 10.27, 10.91, 2.35, H);
+  addBoxBounds('wood_golden_teak', 7.67, 0.46, 10.15, 10.15, 0.50, 10.79, { radius: 0.004 });
+  addWindow({ axis: 'x', p1: 7.67, p2: 10.15, fixed: 10.83, y0: 0.48, y1: 2.35, mullions: 2 });
 
-  // Master Bath Walls
-  addWallSegment(6.02, 6.37, 7.55, 6.37, 0, H, 'wall_paint', 0.24);
-  addWallSegment(7.50, 6.49, 7.50, 6.90, 0, H, 'wall_paint', 0.12);
-  addWallSegment(7.50, 7.55, 7.50, 7.65, 0, H, 'wall_paint', 0.12);
-  addWallSegment(7.50, 6.90, 7.50, 7.55, 2.05, H, 'wall_paint', 0.12);
-  addWallSegment(6.02, 7.60, 7.55, 7.60, 0, H, 'wall_paint', 0.12);
+  // =========================================================================
+  // 7. KITCHEN (stepped west wall) & SERVICE BALCONY
+  // =========================================================================
+  addWall(1.15, 5.95, 1.35, 8.55);                    // Upper west wall
+  addWall(0.30, 8.55, 1.35, 8.75);                    // Stepped jog wall
+  addWall(0.30, 8.55, 0.54, 10.39);                   // Lower west exterior wall
+  addWall(1.15, 5.95, 2.00, 6.11);                    // Kitchen north wall west segment
+  // Kitchen North Opening (x: 2.00..2.92, z: 5.95..6.11, y: 0..2.12 — sliding glass door built in foyerAndCorridor.js)
+  addWall(2.00, 5.95, 2.92, 6.11, 2.12, H);
+  addBoxBounds('trim_teak', 1.98, 0.0, 5.94, 2.015, 2.13, 6.12, { radius: 0.002 });
+  addBoxBounds('trim_teak', 2.905, 0.0, 5.94, 2.94, 2.13, 6.12, { radius: 0.002 });
+  addBoxBounds('trim_teak', 1.98, 2.105, 5.94, 2.94, 2.14, 6.12, { radius: 0.002 });
 
-  // ---------- BASEBOARDS ----------
-  addBaseboard(2.77, 0.00, 2.77, 2.13);
-  addBaseboard(2.77, 2.95, 2.77, 4.35);
-  addBaseboard(3.01, 0.00, 6.66, 0.00);
-  addBaseboard(6.66, 0.00, 6.66, 3.30);
-  addBaseboard(6.66, 4.12, 6.66, 4.50);
-  addBaseboard(3.13, 6.11, 3.13, 8.65);
-  addBaseboard(3.13, 8.75, 5.78, 8.75);
-  addBaseboard(0.54, 4.59, 0.54, 4.95);
-  addBaseboard(0.54, 5.90, 0.54, 6.11);
-  addBaseboard(0.54, 4.59, 3.13, 4.59);
-  addBaseboard(6.90, 0.66, 10.27, 0.66);
-  addBaseboard(6.90, 4.26, 10.27, 4.26);
-  addBaseboard(6.02, 7.65, 10.27, 7.65);
-  addBaseboard(6.02, 10.15, 10.27, 10.15);
+  // Kitchen / Dining East wall with slim framed pass-through slider (z: 7.10..8.35)
+  addWall(2.89, 5.95, 3.13, 7.10);
+  addWall(2.89, 8.35, 3.13, 10.39);
+  addWall(2.89, 7.10, 3.13, 8.35, 0.0, 0.92);
+  addWall(2.89, 7.10, 3.13, 8.35, 2.12, H);
+  addBoxBounds('wood_golden_teak', 2.88, 0.91, 7.10, 3.14, 0.945, 8.35, { radius: 0.004 });
+  addWindow({ axis: 'z', p1: 7.10, p2: 8.35, fixed: 3.01, y0: 0.94, y1: 2.12, mullions: 2, frameMat: 'metal_black' });
 
-  // ---------- SENIOR NIGHT-LIGHT STRIP ----------
+  // Kitchen South window wall
+  addWall(0.30, 10.15, 1.30, 10.39);
+  addWall(2.55, 10.15, 3.13, 10.39);
+  addWall(1.30, 10.15, 2.55, 10.39, 0.0, 0.95);
+  addWall(1.30, 10.15, 2.55, 10.39, 2.25, H);
+  addWindow({ axis: 'x', p1: 1.30, p2: 2.55, fixed: 10.27, y0: 0.95, y1: 2.25, mullions: 1 });
+
+  // Dining / Service Balcony header + 3-track slim sliding glass partition
+  addWall(3.13, 8.69, 5.78, 8.81, 2.08, H);
+  addBoxBounds('metal_black', 3.13, 2.04, 8.70, 5.78, 2.08, 8.80, { radius: 0.002 });
+  addBoxBounds('metal_black', 3.13, 0.0, 8.70, 5.78, 0.025, 8.80, { radius: 0.001 });
+  addWindow({ axis: 'x', p1: 3.13, p2: 4.02, fixed: 8.73, y0: 0.025, y1: 2.04, mullions: 1, frameMat: 'metal_black' });
+  addWindow({ axis: 'x', p1: 4.89, p2: 5.78, fixed: 8.73, y0: 0.025, y1: 2.04, mullions: 1, frameMat: 'metal_black' });
+  // Service Balcony South window wall
+  addWall(3.13, 10.15, 3.30, 10.39);
+  addWall(5.60, 10.15, 5.78, 10.39);
+  addWall(3.30, 10.15, 5.60, 10.39, 0.0, 0.95);
+  addWall(3.30, 10.15, 5.60, 10.39, 2.45, H);
+  addWindow({ axis: 'x', p1: 3.30, p2: 5.60, fixed: 10.27, y0: 0.95, y1: 2.45, mullions: 2 });
+
+  // =========================================================================
+  // 8. CLEAN WOOD BASEBOARDS (trim_teak, h = 65mm)
+  // =========================================================================
+  // Living Room shared west wall
+  addBaseboard(3.01, -0.32, 3.01 + 0.015, 2.13);
+  addBaseboard(3.01, 2.95, 3.01 + 0.015, 4.78);
+  // Living Room north piers
+  addBaseboard(3.01, -0.32, 3.35, -0.305);
+  addBaseboard(6.30, -0.32, 6.66, -0.305);
+  // Living Room east wall & structural column pier wrap
+  addBaseboard(6.645, -0.32, 6.66, 1.15);
+  addBaseboard(6.166, 1.136, 6.66, 1.15);
+  addBaseboard(6.166, 1.136, 6.18, 1.464);
+  addBaseboard(6.166, 1.45, 6.645, 1.464);
+  addBaseboard(6.630, 1.45, 6.645, 4.95);
+  // Living / East corridor baseboards
+  addBaseboard(6.90, 4.50, 8.35, 4.515);
+  addBaseboard(8.336, 4.50, 8.35, 5.28); // Public bath exterior face stop
+  addBaseboard(8.336, 5.28, 8.35, 6.25);
+  addBaseboard(6.006, 5.55, 6.02, 6.38);  // Dry vanity end-wall outer west face
+  addBaseboard(6.02, 6.316, 7.55, 6.33);  // Under dry vanity wall edge
+  // Dining baseboards
+  addBaseboard(3.13, 6.11, 3.145, 7.10);
+  addBaseboard(3.13, 8.35, 3.145, 8.70);
+  addBaseboard(5.765, 6.33, 5.78, 8.70);
+  // Elder & Master key edge baseboards
+  addBaseboard(6.90, 0.66, 7.55, 0.675);
+  addBaseboard(9.60, 0.66, 10.27, 0.675);
+  addBaseboard(7.72, 4.245, 10.27, 4.26);
+  addBaseboard(6.02, 7.68, 7.55, 7.695);
+  addBaseboard(6.02, 10.135, 7.25, 10.15);
+
+  // Subtle recessed senior corridor night-light strip along base of Elder south wall
   const nightMat = new THREE.MeshStandardMaterial({
-    color: 0xfff2dc, emissive: new THREE.Color(0xffcf86), emissiveIntensity: 0.35, roughness: 0.4
+    color: 0xfff2dc,
+    emissive: new THREE.Color(0xffcc82),
+    emissiveIntensity: 0.25,
+    roughness: 0.4,
   });
-  nightMat.castShadow = false;
-  if (ctx.addEmissive) ctx.addEmissive('senior_nightlight', nightMat, { day: 0.15, dusk: 0.85, night: 1.8 });
-  const nightStrip = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.03, 1.30), nightMat);
-  nightStrip.position.set(6.88, 0.22, 4.55);
+  if (typeof ctx.addEmissive === 'function') {
+    ctx.addEmissive('senior_nightlight', nightMat, { day: 0.12, dusk: 0.9, night: 1.9 });
+  }
+  const nightStrip = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.022, 0.014), nightMat);
+  nightStrip.position.set(8.02, 0.20, 4.508);
   nightStrip.castShadow = false;
   root.add(nightStrip);
 
-  // ---------- CEILING GROUP ----------
+  // =========================================================================
+  // 9. HERO TOGGLEABLE CEILING (ctx.ceiling = ceilingGroup)
+  //    Hidden cleanly in overview (camera.y >= 3.05), shown inside rooms!
+  // =========================================================================
   const ceilingGroup = new THREE.Group();
   ceilingGroup.name = 'CeilingGroup';
   root.add(ceilingGroup);
 
-  // Aalto teak plank ceiling over Living + Hallway
-  const teakCeil = new THREE.Mesh(
-    new THREE.BoxGeometry(3.65, 0.09, 5.20),
-    ctx.mat('ceiling_teak')
-  );
-  teakCeil.position.set(4.835, 2.705, 2.60);
-  teakCeil.receiveShadow = true;
-  ceilingGroup.add(teakCeil);
+  const ceilBatch = new GeometryBatcher(ctx, { segments: 1 });
+  const addCeilBox = (mat, x1, y1, z1, x2, y2, z2, radius = 0.002) => {
+    ceilBatch.addBox(mat, x2 - x1, y2 - y1, z2 - z1, {
+      pos: [(x1 + x2) * 0.5, (y1 + y2) * 0.5, (z1 + z2) * 0.5],
+      radius,
+      segments: 1,
+    });
+  };
+  const addWhiteCeil = (x1, z1, x2, z2) => addCeilBox('ceiling', x1, 2.72, z1, x2, 2.76, z2, 0.001);
 
-  // recessed warm cove strips along east & west edges of teak ceiling
-  const coveMat = new THREE.MeshStandardMaterial({
-    color: 0xfff2dc, emissive: new THREE.Color(0xffcf86), emissiveIntensity: 0.35, roughness: 0.4
+  // --- Living Room Perimeter Box-Ring Wood-Plank Drop Soffit (ceiling_teak, y: 2.58..2.75) ---
+  addCeilBox('ceiling_teak', 3.01, 2.58, -0.32, 6.66, 2.75, 0.42); // North band (over balcony portal)
+  addCeilBox('ceiling_teak', 3.01, 2.58, 0.42, 3.52, 2.75, 4.88);  // West band
+  addCeilBox('ceiling_teak', 6.14, 2.58, 0.42, 6.66, 2.75, 4.88);  // East band
+  addCeilBox('ceiling_teak', 3.52, 2.58, 4.48, 6.14, 2.75, 4.88);  // South band (living/dining beam)
+
+  // Crisp inner cove lip (wood_golden_teak, h = 0.04m, y: 2.58..2.62) forming recessed trough
+  const lipT = 0.025;
+  addCeilBox('wood_golden_teak', 3.52 - lipT, 2.58, 0.42 - lipT, 6.14 + lipT, 2.62, 0.42, 0.001);
+  addCeilBox('wood_golden_teak', 3.52 - lipT, 2.58, 4.48, 6.14 + lipT, 2.62, 4.48 + lipT, 0.001);
+  addCeilBox('wood_golden_teak', 3.52 - lipT, 2.58, 0.42, 3.52, 2.62, 4.48, 0.001);
+  addCeilBox('wood_golden_teak', 6.14, 2.58, 0.42, 6.14 + lipT, 2.62, 4.48, 0.001);
+
+  // Upper White Recessed Center Ceiling (ceiling, y: 2.73..2.77, x: 3.50..6.16, z: 0.40..4.50)
+  addCeilBox('ceiling', 3.50, 2.73, 0.40, 6.16, 2.77, 4.50, 0.001);
+
+  // 4 Continuous Glowing 2700K Indirect Cove LED Strips tucked inside the soffit trough
+  const livingCoveMat = new THREE.MeshStandardMaterial({
+    color: 0xfff5e4,
+    emissive: new THREE.Color(0xffd085),
+    emissiveIntensity: 0.30,
+    roughness: 0.3,
   });
-  coveMat.castShadow = false;
-  if (ctx.addEmissive) ctx.addEmissive('cove_strip', coveMat, { day: 0.15, dusk: 0.85, night: 1.8 });
-  const coveW = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.02, 5.10), coveMat);
-  coveW.position.set(3.05, 2.655, 2.60);
-  coveW.castShadow = false;
-  ceilingGroup.add(coveW);
-  const coveE = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.02, 5.10), coveMat);
-  coveE.position.set(6.62, 2.655, 2.60);
-  coveE.castShadow = false;
-  ceilingGroup.add(coveE);
-
-  // Off-white ceilings over other zones
-  const addCeil = (x1, z1, x2, z2) => {
-    const m = new THREE.Mesh(
-      new THREE.BoxGeometry(x2 - x1, 0.05, z2 - z1),
-      ctx.mat('ceiling')
-    );
-    m.position.set((x1 + x2) / 2, 2.735, (z1 + z2) / 2);
-    m.receiveShadow = true;
+  if (typeof ctx.addEmissive === 'function') {
+    ctx.addEmissive('living_cove', livingCoveMat, { day: 0.25, dusk: 1.2, night: 2.2 });
+  }
+  const addCoveStrip = (cx, cy, cz, w, d) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.016, d), livingCoveMat);
+    m.position.set(cx, cy, cz);
+    m.castShadow = false;
+    m.receiveShadow = false;
     ceilingGroup.add(m);
   };
-  addCeil(0.00, 0.00, 2.77, 4.35);       // My Room
-  addCeil(3.01, 5.20, 6.66, 8.75);       // Dining
-  addCeil(0.54, 6.11, 2.89, 10.15);      // Kitchen
-  addCeil(6.90, 0.66, 10.27, 4.26);      // Elder Room
-  addCeil(6.90, 4.50, 10.27, 6.25);      // Public Bath
-  addCeil(6.02, 6.49, 7.55, 7.65);       // Master Bath
-  addCeil(6.02, 7.65, 10.27, 10.15);     // Master Bedroom
-  addCeil(7.55, 6.49, 10.27, 7.65);      // Master Bedroom ext
-  addCeil(3.13, 8.75, 5.78, 10.15);      // South Balcony
-  addCeil(0.54, 4.59, 3.13, 6.11);       // Entrance Foyer
+  addCoveStrip(4.83, 2.632, 0.435, 2.60, 0.022); // North
+  addCoveStrip(4.83, 2.632, 4.465, 2.60, 0.022); // South
+  addCoveStrip(3.535, 2.632, 2.45, 0.022, 4.02); // West
+  addCoveStrip(6.125, 2.632, 2.45, 0.022, 4.02); // East
 
-  // Slim recessed linear AC vents (3685de78 aesthetic)
-  const acMat = ctx.mat('metal_black');
-  for (const [ax, az, aw, ad] of [
-    [4.83, 0.35, 2.20, 0.08],
-    [9.10, 6.72, 1.80, 0.08],
-    [8.80, 0.88, 1.40, 0.08],
+  // Slim recessed linear AC diffuser slot inside north soffit
+  addCeilBox('metal_black', 3.78, 2.574, 0.08, 5.88, 2.586, 0.155, 0.001);
+
+  // 4 Deep Anti-Glare Black-Baffle Recessed Downlights in Living Center Ceiling
+  const downlightLensMat = new THREE.MeshStandardMaterial({
+    color: 0xfff4df,
+    emissive: new THREE.Color(0xffd394),
+    emissiveIntensity: 0.45,
+    roughness: 0.25,
+  });
+  if (typeof ctx.addEmissive === 'function') {
+    ctx.addEmissive('living_downlights', downlightLensMat, { day: 0.22, dusk: 1.35, night: 2.4 });
+  }
+  const addDownlight = (dx, dy, dz, r = 0.048) => {
+    ceilBatch.addCylinder('metal_black', r * 1.18, r * 1.18, 0.010, 18, { pos: [dx, dy - 0.002, dz] });
+    ceilBatch.addCylinder('metal_black', r * 0.85, r * 0.85, 0.022, 18, { pos: [dx, dy + 0.008, dz], openEnded: true });
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.66, r * 0.66, 0.006, 16), downlightLensMat);
+    lens.position.set(dx, dy + 0.014, dz);
+    lens.castShadow = false;
+    ceilingGroup.add(lens);
+  };
+  for (const [lx, lz] of [
+    [4.18, 1.48],
+    [5.48, 1.48],
+    [4.18, 3.42],
+    [5.48, 3.42],
   ]) {
-    const vent = new THREE.Mesh(new THREE.BoxGeometry(aw, 0.025, ad), acMat);
-    vent.position.set(ax, 2.68, az);
-    ceilingGroup.add(vent);
+    addDownlight(lx, 2.728, lz, 0.050);
   }
 
+  // --- Foyer Warm Wood-Plank Ceiling (ceiling_teak, y: 2.60..2.75, x: 1.85..3.52, z: 4.55..6.05) ---
+  addCeilBox('ceiling_teak', 1.85, 2.60, 4.55, 3.52, 2.75, 6.05);
+  // 3 recessed warm wall-wash spotlights illuminating entry & corridor
+  for (const [fx, fz] of [
+    [2.28, 5.28],
+    [2.78, 5.28],
+    [3.24, 5.28],
+  ]) {
+    addDownlight(fx, 2.598, fz, 0.042);
+  }
+
+  // --- Clean Off-White Ceilings over rest of apartment (non-overlapping) ---
+  addWhiteCeil(0.00, 0.00, 2.77, 4.35);    // My Room
+  addWhiteCeil(0.68, -0.80, 2.09, 0.00);   // My Room north bay
+  addWhiteCeil(3.52, 4.88, 6.66, 6.05);    // South Living / Corridor transition
+  addWhiteCeil(6.66, 4.50, 8.35, 5.55);    // East Corridor North
+  addWhiteCeil(6.02, 5.55, 8.35, 6.33);    // Corridor Dry Vanity + East approach
+  addWhiteCeil(3.13, 6.05, 5.78, 8.75);    // Dining Room
+  addWhiteCeil(1.35, 6.11, 2.89, 8.55);    // Kitchen North
+  addWhiteCeil(0.54, 8.55, 2.89, 10.15);   // Kitchen South
+  addWhiteCeil(3.13, 8.75, 5.78, 10.15);   // Service Balcony
+  addWhiteCeil(6.90, 0.66, 10.27, 4.26);   // Elder Room
+  addWhiteCeil(8.35, 4.50, 10.27, 6.25);   // Public Wet Bath
+  addWhiteCeil(6.02, 6.48, 7.45, 7.65);    // Master Toilet
+  addWhiteCeil(6.02, 7.65, 7.55, 9.65);    // Master West Alcove
+  addWhiteCeil(7.55, 6.45, 10.27, 10.15);  // Master Main Suite
+
+  ceilBatch.commit(ceilingGroup, 'homeCeiling');
   ctx.ceiling = ceilingGroup;
+
+  // Commit main shell static batched geometry
   batch.commit(root, 'homeShell');
 
-  // Room 3D labels
+  // Register crisp 3D labels
   if (typeof ctx.addLabel === 'function') {
     const labels = [
-      { id: 'living', text: '客厅 · 柚木吊顶', position: [4.85, 2.05, 2.65] },
-      { id: 'dining', text: '餐厅 · 餐边柜', position: [4.44, 2.05, 7.10] },
-      { id: 'foyer', text: '入户玄关 · 换鞋凳', position: [2.05, 2.05, 5.35] },
-      { id: 'kitchen', text: '灰湖蓝厨房', position: [1.72, 2.05, 8.20] },
-      { id: 'balcony', text: '生活阳台', position: [4.45, 2.05, 9.45] },
-      { id: 'master', text: '主卧套房', position: [8.65, 2.05, 8.35] },
-      { id: 'elder', text: '老人房 · 50cm护膝床', position: [8.55, 2.05, 2.35] },
-      { id: 'bath', text: '公卫 · 干湿分离', position: [8.35, 2.05, 5.35] },
+      { id: 'living', text: '客厅 · 回字原木边吊', position: [4.82, 2.08, 2.48] },
+      { id: 'foyer', text: '入户玄关 · 齐平石砖落尘区', position: [2.44, 1.98, 5.36] },
+      { id: 'tvWall', text: '暖灰微水泥电视墙', position: [6.42, 1.85, 3.20] },
+      { id: 'corridorVanity', text: '走廊端景 · 外置干区洗手台', position: [6.76, 1.92, 5.92] },
+      { id: 'myroom', text: '我的房间 · 已定稿 V3.4', position: [1.38, 2.02, 2.15] },
     ];
     for (const lb of labels) ctx.addLabel(lb);
   }

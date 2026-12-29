@@ -5,6 +5,7 @@ import { createContext } from './engine/context.js';
 import { createLoop } from './engine/loop.js';
 import { registerHomeMaterials } from './materials/homeMaterials.js';
 
+const VER = 'v4';
 const errorOverlay = document.getElementById('error-overlay');
 const reportedErrors = new Set();
 
@@ -29,7 +30,7 @@ function reportError(source, err) {
 
 async function safeImport(path, label) {
   try {
-    return await import(path);
+    return await import(`${path}?${VER}`);
   } catch (err) {
     reportError(label || path, err);
     return null;
@@ -49,7 +50,7 @@ async function boot() {
 
   const renderer = createRenderer(canvas, { quality, isMobile });
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xe9e3d7);
+  scene.background = new THREE.Color(0xece6da);
 
   const camera = new THREE.PerspectiveCamera(
     isMobile ? 74 : 60,
@@ -57,9 +58,9 @@ async function boot() {
     0.05,
     80
   );
-  // 初始机位：全屋鸟瞰，一眼看清三室两厅全布局
-  camera.position.set(5.15, 13.6, 13.8);
-  camera.lookAt(5.15, 0.5, 5.15);
+  // 初始机位：客厅全景，直观感受原木回字吊顶、实木美背沙发、微水泥电视墙与北窗百叶
+  camera.position.set(4.65, 1.48, 5.25);
+  camera.lookAt(4.95, 1.12, 1.75);
   resizeViewport(renderer, camera, appEl, null);
 
   const ctx = createContext({
@@ -72,7 +73,6 @@ async function boot() {
     reportError,
   });
 
-  // 全屋默认开启顶面自动隐藏（鸟瞰俯视 y > 3.1m 时自动隐去天花板方便看清全屋）
   ctx.state.showCeiling = true;
   ctx.state.mood = 'day';
   ctx.state.wallScheme = 'A';
@@ -85,23 +85,22 @@ async function boot() {
   const setProgress = (p, text) => {
     try { loaderMod?.setProgress?.(p, text); } catch (_) {}
   };
-  setProgress(0.06, '初始化全屋渲染引擎...');
+  setProgress(0.06, '初始化渲染引擎...');
 
-  // 1. UV + Palette + Materials (39 bedroom + 13 whole-home PBR materials)
+  // 1. UV + Palette + Materials (39 bedroom + 17 Japandi whole-home PBR materials)
   const uvMod = await safeImport('./materials/uv.js', 'materials/uv');
   if (uvMod?.boxUV) ctx.setUVImpl(uvMod.boxUV);
 
   const paletteMod = await safeImport('./config/palette.js', 'config/palette');
   if (paletteMod) ctx.config.palette = paletteMod.default || paletteMod.PALETTE || paletteMod;
 
-  setProgress(0.16, '生成全屋 PBR 材质库...');
+  setProgress(0.18, '生成日式+北欧 PBR 材质库...');
   const matLibMod = await safeImport('./materials/library.js', 'materials/library');
   if (matLibMod?.createMaterialLibrary) {
     ctx.lib = await matLibMod.createMaterialLibrary(ctx);
     registerHomeMaterials(ctx);
   }
 
-  // Whole-home room dimensions for roam bounds & UI
   const roomCfgMod = await safeImport('./config/room.js', 'config/room');
   const baseRoom = roomCfgMod ? (roomCfgMod.ROOM || roomCfgMod.default || roomCfgMod) : {};
   ctx.config.room = {
@@ -112,15 +111,15 @@ async function boot() {
     isWholeHome: true,
   };
 
-  // 2. 全屋建筑硬装结构（DeepSeek 施工）
-  setProgress(0.28, '搭建全屋建筑墙体与吊顶...');
+  // 2. V3 精确建筑骨架（严格按用户确图 V3 墙体、柱垛、门洞、回字原木边吊与北窗横百叶）
+  setProgress(0.32, '搭建 V3 精确房屋结构与回字原木吊顶...');
   const shellMod = await safeImport('./home/shell.js', 'home/shell');
   if (shellMod?.buildHomeShell) {
     try { shellMod.buildHomeShell(ctx); } catch (e) { reportError('home/shell', e); }
   }
 
-  // 3. 完整复刻已定稿「我的房间 V3.4」（原点 0..2.77, 0..4.35 零误差贴合）
-  setProgress(0.40, '装入已定稿「我的房间」...');
+  // 3. 已定稿「我的房间 V3.4」（原点 0..2.77, 0..4.35 无缝嵌合）
+  setProgress(0.46, '载入已定稿「我的房间」...');
   const cwCfgMod = await safeImport('./config/casework.js', 'config/casework');
   if (cwCfgMod) ctx.config.casework = cwCfgMod.caseworkConfig || cwCfgMod.default || cwCfgMod;
   const softCfgMod = await safeImport('./config/soft.js', 'config/soft');
@@ -135,16 +134,13 @@ async function boot() {
     try { softMod.buildSoft(ctx); } catch (e) { reportError('myroom/soft', e); }
   }
 
-  // 4. 全屋其余空间（DeepSeek 严格按设计蓝图施工）
-  const homeBuilders = [
-    ['./home/livingAndDining.js', 'buildLivingAndDining', 0.54, '布置客厅、玄关、餐厅与生活阳台...'],
-    ['./home/kitchen.js', 'buildKitchen', 0.64, '布置灰湖蓝重度做饭厨房...'],
-    ['./home/masterSuite.js', 'buildMasterSuite', 0.74, '布置主卧套房与阅读衣帽区...'],
-    ['./home/secondBedroom.js', 'buildSecondBedroom', 0.82, '布置老人房（次卧二）适老设施...'],
-    ['./home/bathrooms.js', 'buildBathrooms', 0.88, '布置干湿分离公卫与主卫...'],
+  // 4. Helium 精建「玄关 + 走廊端景干区」与「客厅日式+北欧核心家具」
+  const heroModules = [
+    ['./home/foyerAndCorridor.js', 'buildFoyerAndCorridor', 0.64, '精建入户玄关、落尘区与走廊端景干区...'],
+    ['./home/livingRoom.js', 'buildLivingRoom', 0.80, '精建客厅实木美背沙发、格栅电视柜与北欧灯具...'],
   ];
 
-  for (const [path, fnName, prog, label] of homeBuilders) {
+  for (const [path, fnName, prog, label] of heroModules) {
     setProgress(prog, label);
     const mod = await safeImport(path, path);
     const fn = mod && (mod[fnName] || mod.default);
@@ -158,9 +154,9 @@ async function boot() {
     }
   }
 
-  // 5. 全屋光影系统（带版本参数防 Safari 缓存旧脚本 + 兜底光源）
-  setProgress(0.92, '调试全屋光影与夜间起夜灯...');
-  const lightMod = await safeImport('./lighting/homeLighting.js?v=3', 'lighting/homeLighting');
+  // 5. 光影系统（手机 iOS Safari & 桌面双端稳定）
+  setProgress(0.90, '调试隐藏灯带、百叶日照与晚间暖光...');
+  const lightMod = await safeImport('./lighting/homeLighting.js', 'lighting/homeLighting');
   if (lightMod?.createLighting) {
     try {
       lighting = await lightMod.createLighting(ctx);
@@ -171,8 +167,7 @@ async function boot() {
   }
   if (!lighting) {
     scene.add(new THREE.AmbientLight(0xfff8ee, 0.9));
-    const hemi = new THREE.HemisphereLight(0xf7f9ff, 0x9b7a58, 1.1);
-    scene.add(hemi);
+    scene.add(new THREE.HemisphereLight(0xf7f9ff, 0x9b7a58, 1.1));
     const sun = new THREE.DirectionalLight(0xfff4e0, 2.4);
     sun.position.set(7.5, 13.5, -5.5);
     scene.add(sun);
@@ -188,7 +183,6 @@ async function boot() {
     loop.setUI(ui);
   }
 
-  // 鸟瞰俯视自动隐藏顶面，进入室内视角时按开关显示顶面（方便看客厅金柚木吊顶）
   ctx.onFrame(() => {
     if (ctx.ceiling) {
       ctx.ceiling.visible = Boolean(ctx.state.showCeiling) && camera.position.y < 3.05;
@@ -209,7 +203,7 @@ async function boot() {
   }
   onResize();
 
-  setProgress(1.0, '全屋初稿就绪');
+  setProgress(1.0, '玄关 + 客厅 精建版就绪');
   loop.start();
   window.__APP__ = { ctx, lighting, ui, loop };
 }

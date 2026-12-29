@@ -268,6 +268,86 @@ export function registerHomeMaterials(ctx) {
     }));
   }
 
+  // 14. Warm Gray Microcement TV Wall (客厅暖灰微水泥肌理电视墙)
+  {
+    const rng = seededRand(1404);
+    const map = makeCanvasTex(512, (g, S) => {
+      g.fillStyle = '#c4c0b8';
+      g.fillRect(0, 0, S, S);
+      for (let i = 0; i < 900; i++) {
+        const x = rng() * S, y = rng() * S;
+        const rx = 18 + rng() * 58, ry = 10 + rng() * 36;
+        g.fillStyle = rng() > 0.5
+          ? `rgba(218,214,206,${0.04 + rng() * 0.06})`
+          : `rgba(142,138,130,${0.04 + rng() * 0.06})`;
+        g.beginPath();
+        g.ellipse(x, y, rx, ry, rng() * Math.PI, 0, Math.PI * 2);
+        g.fill();
+      }
+    }, 1.0, 1.0, true);
+    extra.set('wall_microcement', new THREE.MeshPhysicalMaterial({
+      map, roughness: 0.78, metalness: 0.0, clearcoat: 0.03, clearcoatRoughness: 0.85,
+    }));
+  }
+
+  // 15. Foyer Matte Slate-Gray Stone Tiles (玄关 1m 齐平深灰石砖落尘区)
+  {
+    const rng = seededRand(1505);
+    const map = makeCanvasTex(512, (g, S) => {
+      g.fillStyle = '#5c6268';
+      g.fillRect(0, 0, S, S);
+      const rows = 4, cols = 2;
+      const rh = S / rows, cw = S / cols;
+      for (let r = 0; r < rows; r++) {
+        const offset = (r % 2) * (cw * 0.5);
+        for (let c = -1; c <= cols; c++) {
+          const x = c * cw + offset;
+          const y = r * rh;
+          const d = Math.round((rng() - 0.5) * 14);
+          g.fillStyle = `rgb(${112 + d},${117 + d},${122 + d})`;
+          g.fillRect(x + 2, y + 2, cw - 4, rh - 4);
+        }
+      }
+      for (let i = 0; i < 450; i++) {
+        g.fillStyle = rng() > 0.5 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.04)';
+        g.beginPath();
+        g.arc(rng() * S, rng() * S, 6 + rng() * 24, 0, Math.PI * 2);
+        g.fill();
+      }
+    }, 1.5, 1.5, true);
+    extra.set('tile_slate_gray', new THREE.MeshPhysicalMaterial({
+      map, roughness: 0.68, metalness: 0.0, clearcoat: 0.06, clearcoatRoughness: 0.6,
+    }));
+  }
+
+  // 16. Deep Charcoal Wool Rug (客厅深墨灰羊毛地毯)
+  {
+    const rng = seededRand(1606);
+    const map = makeCanvasTex(256, (g, S) => {
+      g.fillStyle = '#3c434a';
+      g.fillRect(0, 0, S, S);
+      for (let y = 0; y < S; y += 3) {
+        g.fillStyle = y % 6 === 0 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.07)';
+        g.fillRect(0, y, S, 1.5);
+      }
+      for (let i = 0; i < 600; i++) {
+        g.fillStyle = rng() > 0.5 ? 'rgba(130,142,152,0.08)' : 'rgba(20,24,28,0.10)';
+        g.fillRect(rng() * S, rng() * S, 2, 2);
+      }
+    }, 6, 6, true);
+    extra.set('rug_charcoal', new THREE.MeshPhysicalMaterial({
+      map, roughness: 0.94, metalness: 0.0, sheen: 0.55, sheenRoughness: 0.85,
+      sheenColor: new THREE.Color('#6a737d'),
+    }));
+  }
+
+  // 17. Warm Sage-Gray Linen Sofa Fabric (客厅暖灰/灰绿挺括棉麻沙发)
+  extra.set('fabric_sofa_sage', new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#777c75'),
+    roughness: 0.88, metalness: 0.0, sheen: 0.46, sheenRoughness: 0.78,
+    sheenColor: new THREE.Color('#a4aaa1'),
+  }));
+
   // Patch lib.get / lib.has / lib.materials cleanly
   const origGet = lib.get.bind(lib);
   const origHas = lib.has.bind(lib);
