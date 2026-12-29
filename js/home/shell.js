@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { GeometryBatcher } from '../furniture/casework/helpers.js';
 
 /**
- * 爱博三村 21 号 402 · V3 精确建筑骨架与回字原木吊顶
+ * 爱博三村 21 号 402 · V7 精确建筑骨架（方案 C3+C2 · 双柱垛阳光阳台 + 原木回字吊顶）
  * Coordinate system:
  *   Origin (0, 0, 0) = NW interior corner of My Room
  *   +x East (0..10.27m), +z South (0..10.15m), +y Up (0..2.75m)
@@ -208,8 +208,8 @@ export function buildHomeShell(ctx) {
   addFloor('floor_teak', 0.00, 0.00, 2.77, 4.35);   // My Room
   addFloor('floor_teak', 2.77, 2.13, 3.01, 2.95);   // My Room doorway threshold
   addFloor('floor_teak', 1.45, 4.40, 2.85, 4.72);   // Under expanded foyer rattan shoe cabinet (1.40m!)
-  addFloor('floor_teak', 3.01, -0.32, 6.66, 4.42);  // Living Room + north portal floor
-  addFloor('floor_teak', 3.01, 4.42, 6.66, 4.95);   // Living south transition + wide corridor approach
+  addFloor('floor_teak', 3.01, -0.35, 6.66, 4.88);  // Continuous Living Room + Sunlit Balcony
+  addFloor('floor_teak', 3.01, 4.88, 6.66, 4.95);   // Living south transition strip
   addFloor('floor_teak', 3.05, 4.95, 6.02, 6.00);   // Foyer-to-Living & west corridor
   addFloor('floor_teak', 6.02, 4.95, 8.35, 5.64);   // East Corridor wide approach (1.22m open mouth!)
   addFloor('floor_teak', 6.66, 4.42, 8.35, 4.95);   // Corridor in front of Elder & Wet Bath
@@ -263,11 +263,11 @@ export function buildHomeShell(ctx) {
   addWall(1.45, 4.28, 2.85, 4.40);                    // Shoe-cabinet back wall (1.40m wide)
   addWall(2.85, 4.35, 3.01, 4.78);                    // Shoe-cabinet east end-pier
 
-  // My Room / Living shared wall (x: 2.77..3.01, z: -0.45..4.35)
-  addWall(2.77, -0.45, 3.01, 2.13);
+  // My Room / Living shared wall (x: 2.77..3.01, z: -0.55..4.35)
+  addWall(2.77, -0.55, 3.01, 2.13);
   addWall(2.77, 2.95, 3.01, 4.35);
   addWall(2.77, 2.13, 3.01, 2.95, 2.10, H);           // Door lintel
-  // Door swung 42° into My Room (-x, +z)
+  // Door swung nearly closed (-8°) into My Room (-x, +z) for clean living room sightline
   addSwingDoor({
     hingeX: 2.89,
     hingeZ: 2.13,
@@ -275,7 +275,7 @@ export function buildHomeShell(ctx) {
     width: 0.82,
     height: 2.10,
     wallThick: 0.24,
-    angleDeg: -42,
+    angleDeg: -8,
     mat: 'wood_golden_teak',
     casingMat: 'trim_teak',
   });
@@ -289,21 +289,21 @@ export function buildHomeShell(ctx) {
   // Entry door leaf, frosted sidelight, white casing & smart lock are built in foyerAndCorridor.js
 
   // =========================================================================
-  // 4. LIVING ROOM NORTH BALCONY PORTAL & HERO HORIZONTAL WOOD BLINDS
+  // 4. LIVING ROOM NORTH ENCLOSED BALCONY (1.27m–1.37m deep) & PORTAL ARCHWAY
   // =========================================================================
-  addWall(2.77, -0.52, 3.35, -0.32);                  // North west pier
-  addWall(6.30, -0.52, 6.90, -0.32);                  // North east pier
-  addWall(3.35, -0.52, 6.30, -0.32, 2.52, H);         // Top window header
-  addWall(3.35, -0.52, 6.30, -0.32, 0.0, 0.08);       // Low window sill curb
+  addWall(2.77, -0.55, 3.35, -0.35);                  // North west outer pier
+  addWall(6.30, -0.55, 6.90, -0.35);                  // North east outer pier
+  addWall(3.35, -0.55, 6.30, -0.35, 2.52, H);         // Top window header
+  addWall(3.35, -0.55, 6.30, -0.35, 0.0, 0.08);       // Low window sill curb
   // Subtle misty stone window sill cap
-  addBoxBounds('stone_misty_gray', 3.35, 0.075, -0.50, 6.30, 0.095, -0.30, { radius: 0.003 });
+  addBoxBounds('stone_misty_gray', 3.35, 0.075, -0.53, 6.30, 0.095, -0.33, { radius: 0.003 });
 
-  // Wide floor-to-ceiling black-framed 3-pane picture window (x: 3.35..6.30, y: 0.08..2.52, z: -0.42)
+  // Wide floor-to-ceiling black-framed 3-pane picture window (x: 3.35..6.30, y: 0.08..2.52, z: -0.45)
   addWindow({
     axis: 'x',
     p1: 3.35,
     p2: 6.30,
-    fixed: -0.42,
+    fixed: -0.45,
     y0: 0.08,
     y1: 2.52,
     mullions: 3,
@@ -313,11 +313,11 @@ export function buildHomeShell(ctx) {
     frameW: 0.044,
   });
 
-  // Hero Horizontal Dark-Walnut/Teak Venetians (38 tilted slats!)
+  // Hero Horizontal Dark-Walnut/Teak Venetians (38 tilted slats at z = -0.37!)
   // Recessed black headrail
-  addBoxBounds('metal_black', 3.36, 2.485, -0.375, 6.29, 2.535, -0.305, { radius: 0.002 });
+  addBoxBounds('metal_black', 3.36, 2.485, -0.405, 6.29, 2.535, -0.335, { radius: 0.002 });
   // Slim bottom weighted wood rail
-  addBoxBounds('wood_teak_brown', 3.38, 0.39, -0.366, 6.27, 0.415, -0.314, { radius: 0.003 });
+  addBoxBounds('wood_teak_brown', 3.38, 0.39, -0.396, 6.27, 0.415, -0.344, { radius: 0.003 });
   // 38 individual thin slats tilted 28° to cast daylight stripes
   const slatCount = 38;
   const slatY0 = 0.44;
@@ -327,7 +327,7 @@ export function buildHomeShell(ctx) {
   for (let i = 0; i < slatCount; i++) {
     const sy = slatY0 + i * slatPitch;
     batch.addBox('wood_teak_brown', 2.89, 0.0035, 0.052, {
-      pos: [4.825, sy, -0.34],
+      pos: [4.825, sy, -0.37],
       rot: [slatTilt, 0, 0],
       radius: 0.0008,
       segments: 1,
@@ -335,17 +335,43 @@ export function buildHomeShell(ctx) {
   }
   // 4 slender vertical ladder cord pairs aligned cleanly with window rhythm
   for (const cx of [3.55, 4.333, 5.317, 6.10]) {
-    addBoxBounds('fabric_linen_oat', cx - 0.003, 0.41, -0.366, cx + 0.003, 2.49, -0.362, { radius: 0.0005, segments: 1 });
-    addBoxBounds('fabric_linen_oat', cx - 0.003, 0.41, -0.318, cx + 0.003, 2.49, -0.314, { radius: 0.0005, segments: 1 });
+    addBoxBounds('fabric_linen_oat', cx - 0.003, 0.41, -0.396, cx + 0.003, 2.49, -0.392, { radius: 0.0005, segments: 1 });
+    addBoxBounds('fabric_linen_oat', cx - 0.003, 0.41, -0.348, cx + 0.003, 2.49, -0.344, { radius: 0.0005, segments: 1 });
   }
   // Slim pull cord + walnut tassel + tilt wand on east end
-  batch.addCylinder('fabric_linen_oat', 0.0022, 0.0022, 1.38, 8, { pos: [6.22, 1.80, -0.305] });
-  batch.addCylinder('wood_teak_brown', 0.008, 0.011, 0.038, 10, { pos: [6.22, 1.10, -0.305] });
-  batch.addCylinder('metal_black', 0.003, 0.003, 1.15, 8, { pos: [3.43, 1.91, -0.305] });
+  batch.addCylinder('fabric_linen_oat', 0.0022, 0.0022, 1.38, 8, { pos: [6.22, 1.80, -0.335] });
+  batch.addCylinder('wood_teak_brown', 0.008, 0.011, 0.038, 10, { pos: [6.22, 1.10, -0.335] });
+  batch.addCylinder('metal_black', 0.003, 0.003, 1.15, 8, { pos: [3.43, 1.91, -0.335] });
+
+  // Concealed top pelmet warm LED strip along z = -0.30, y = 2.53
+  const pelmetLedMat = new THREE.MeshStandardMaterial({
+    color: 0xfff5e4,
+    emissive: new THREE.Color(0xffd490),
+    emissiveIntensity: 0.45,
+    roughness: 0.3,
+  });
+  if (typeof ctx.addEmissive === 'function') {
+    ctx.addEmissive('balcony_pelmet_led', pelmetLedMat, { day: 0.42, dusk: 1.30, night: 2.20 });
+  }
+  const pelmetLed = new THREE.Mesh(new THREE.BoxGeometry(2.90, 0.012, 0.016), pelmetLedMat);
+  pelmetLed.position.set(4.825, 2.53, -0.30);
+  pelmetLed.castShadow = false;
+  pelmetLed.receiveShadow = false;
+  root.add(pelmetLed);
+
+  // Twin Symmetrical Balcony Structural Column Piers (260mm thick, z: 0.92..1.18)
+  addWall(3.01, 0.92, 3.47, 1.18, 0.0, H, 'wall_paint'); // West pier (460mm wide)
+  addWall(6.20, 0.92, 6.66, 1.18, 0.0, H, 'wall_paint'); // East pier (460mm wide)
+  // Overhead Balcony Portal Archway Beam (2.73m wide × 2.38m tall portal!)
+  addWall(3.47, 0.92, 6.20, 1.18, 2.38, H, 'wall_paint');
+  // Crisp 12mm wood/plaster reveal lip framing the portal inner archway
+  addBoxBounds('trim_teak', 3.47, 0.0, 0.92, 3.482, 2.368, 1.18, { radius: 0.002 });
+  addBoxBounds('trim_teak', 6.188, 0.0, 0.92, 6.20, 2.368, 1.18, { radius: 0.002 });
+  addBoxBounds('trim_teak', 3.47, 2.368, 0.92, 6.20, 2.38, 1.18, { radius: 0.002 });
 
   // Outside Courtyard Green Backdrop (calm sunlit courtyard nature outside the north window)
   addBoxBounds('wall_microcement', 2.40, -0.05, -1.75, 7.20, 2.95, -1.62, { radius: 0.004, segments: 1 });
-  addBoxBounds('tile_slate_gray', 2.60, -0.05, -1.62, 7.00, 0.02, -0.50, { radius: 0.002, segments: 1 });
+  addBoxBounds('tile_slate_gray', 2.60, -0.05, -1.62, 7.00, 0.02, -0.55, { radius: 0.002, segments: 1 });
   // Low stone planter trough & soil strip
   addBoxBounds('stone_misty_gray', 2.85, 0.02, -1.42, 6.80, 0.34, -0.96, { radius: 0.008 });
   addBoxBounds('soil', 2.92, 0.30, -1.36, 6.73, 0.35, -1.02, { radius: 0.003 });
@@ -392,15 +418,12 @@ export function buildHomeShell(ctx) {
   }
 
   // =========================================================================
-  // 5. LIVING ROOM EAST TV WALL — ENDS AT z = 4.42 FOR GENEROUS 1.22m CORRIDOR MOUTH!
+  // 5. LIVING ROOM EAST TV WALL — CLEAN PLASTER BEHIND FULL-WALL BOOKSHELF UNIT
+  //    (ends at z = 4.42 for generous 1.22m corridor mouth!)
   // =========================================================================
-  addWall(6.66, -0.32, 6.90, 4.42);                   // Solid East TV wall (z: 1.45..4.42 = 2.97m)
-  // Exact structural column pier (480×300mm)
-  addWall(6.18, 1.15, 6.66, 1.45, 0.0, H, 'wall_paint');
-  // Hero Warm-Gray Microcement TV Wall Cladding (15mm slab)
-  addBoxBounds('wall_microcement', 6.645, 0.0, 1.45, 6.66, 2.58, 4.42, { radius: 0.002 });
-  // Concealed top shadowline trim lip & continuous warm LED wash strip
-  addBoxBounds('metal_black', 6.592, 2.565, 1.45, 6.612, 2.585, 4.42, { radius: 0.001, segments: 1 });
+  addWall(6.66, -0.55, 6.90, 4.42);                   // Solid East wall (balcony + living)
+  // Concealed top shadowline trim lip & continuous warm LED wash strip (z: 1.24..4.36)
+  addBoxBounds('metal_black', 6.592, 2.565, 1.18, 6.612, 2.585, 4.42, { radius: 0.001, segments: 1 });
   const tvWashMat = new THREE.MeshStandardMaterial({
     color: 0xfff3df,
     emissive: new THREE.Color(0xffd28d),
@@ -410,8 +433,8 @@ export function buildHomeShell(ctx) {
   if (typeof ctx.addEmissive === 'function') {
     ctx.addEmissive('tv_wall_wash', tvWashMat, { day: 0.65, dusk: 1.5, night: 2.4 });
   }
-  const tvWashMesh = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.012, 2.90), tvWashMat);
-  tvWashMesh.position.set(6.615, 2.572, 2.935); // spans z: 1.485..4.385
+  const tvWashMesh = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.012, 3.12), tvWashMat);
+  tvWashMesh.position.set(6.615, 2.572, 2.80); // spans z: 1.24..4.36
   tvWashMesh.castShadow = false;
   tvWashMesh.receiveShadow = false;
   root.add(tvWashMesh);
@@ -579,18 +602,21 @@ export function buildHomeShell(ctx) {
   // =========================================================================
   // 8. CLEAN WOOD BASEBOARDS (trim_teak, h = 65mm)
   // =========================================================================
-  // Living Room shared west wall
-  addBaseboard(3.01, -0.32, 3.01 + 0.015, 2.13);
+  // Living Room & Balcony shared west wall
+  addBaseboard(3.01, -0.35, 3.01 + 0.015, 0.92);
+  addBaseboard(3.01, 1.18, 3.01 + 0.015, 2.13);
   addBaseboard(3.01, 2.95, 3.01 + 0.015, 4.78);
-  // Living Room north piers
-  addBaseboard(3.01, -0.32, 3.35, -0.305);
-  addBaseboard(6.30, -0.32, 6.66, -0.305);
-  // Living Room east wall & structural column pier wrap
-  addBaseboard(6.645, -0.32, 6.66, 1.15);
-  addBaseboard(6.166, 1.136, 6.66, 1.15);
-  addBaseboard(6.166, 1.136, 6.18, 1.464);
-  addBaseboard(6.166, 1.45, 6.645, 1.464);
-  addBaseboard(6.630, 1.45, 6.645, 4.42);
+  // Living Balcony north piers
+  addBaseboard(3.01, -0.35, 3.35, -0.335);
+  addBaseboard(6.30, -0.35, 6.66, -0.335);
+  // Twin Balcony Structural Column Pier wraps (z: 0.92..1.18)
+  addBaseboard(3.01, 0.906, 3.47, 0.92);
+  addBaseboard(3.01, 1.18, 3.47, 1.194);
+  addBaseboard(6.20, 0.906, 6.66, 0.92);
+  addBaseboard(6.20, 1.18, 6.66, 1.194);
+  // Living Room & Balcony east wall (flush plaster)
+  addBaseboard(6.645, -0.35, 6.66, 0.92);
+  addBaseboard(6.645, 1.18, 6.66, 4.42);
   // Living / East corridor baseboards
   addBaseboard(6.90, 4.50, 8.35, 4.515);
   addBaseboard(8.336, 4.50, 8.35, 5.28); // Public bath exterior face stop
@@ -641,26 +667,26 @@ export function buildHomeShell(ctx) {
   };
   const addWhiteCeil = (x1, z1, x2, z2) => addCeilBox('ceiling', x1, 2.72, z1, x2, 2.76, z2, 0.001);
 
-  // --- Living Room Perimeter Box-Ring Wood-Plank Drop Soffit (ceiling_teak, y: 2.58..2.75) ---
-  addCeilBox('ceiling_teak', 3.01, 2.58, -0.32, 6.66, 2.75, 0.42); // North band (over balcony portal)
-  addCeilBox('ceiling_teak', 3.01, 2.58, 0.42, 3.52, 2.75, 4.88);  // West band
-  addCeilBox('ceiling_teak', 6.14, 2.58, 0.42, 6.66, 2.75, 4.88);  // East band
-  addCeilBox('ceiling_teak', 3.52, 2.58, 4.48, 6.14, 2.75, 4.88);  // South band (living/dining beam)
+  // --- Main Living Room Perimeter Wood-Plank Drop Soffit (ceiling_teak, y: 2.58..2.75, south of portal z: 1.18..4.88) ---
+  addCeilBox('ceiling_teak', 3.01, 2.58, 1.18, 3.50, 2.75, 4.88);  // West band
+  addCeilBox('ceiling_teak', 6.16, 2.58, 1.18, 6.66, 2.75, 4.88);  // East band
+  addCeilBox('ceiling_teak', 3.50, 2.58, 4.48, 6.16, 2.75, 4.88);  // South band (living/dining beam)
+  addCeilBox('ceiling_teak', 3.50, 2.58, 1.18, 6.16, 2.75, 1.38);  // North soffit edge band flush with portal beam
 
   // Crisp inner cove lip (wood_golden_teak, h = 0.04m, y: 2.58..2.62) forming recessed trough
   const lipT = 0.025;
-  addCeilBox('wood_golden_teak', 3.52 - lipT, 2.58, 0.42 - lipT, 6.14 + lipT, 2.62, 0.42, 0.001);
-  addCeilBox('wood_golden_teak', 3.52 - lipT, 2.58, 4.48, 6.14 + lipT, 2.62, 4.48 + lipT, 0.001);
-  addCeilBox('wood_golden_teak', 3.52 - lipT, 2.58, 0.42, 3.52, 2.62, 4.48, 0.001);
-  addCeilBox('wood_golden_teak', 6.14, 2.58, 0.42, 6.14 + lipT, 2.62, 4.48, 0.001);
+  addCeilBox('wood_golden_teak', 3.50 - lipT, 2.58, 1.38 - lipT, 6.16 + lipT, 2.62, 1.38, 0.001);
+  addCeilBox('wood_golden_teak', 3.50 - lipT, 2.58, 4.48, 6.16 + lipT, 2.62, 4.48 + lipT, 0.001);
+  addCeilBox('wood_golden_teak', 3.50 - lipT, 2.58, 1.38, 3.50, 2.62, 4.48, 0.001);
+  addCeilBox('wood_golden_teak', 6.16, 2.58, 1.38, 6.16 + lipT, 2.62, 4.48, 0.001);
 
-  // Upper White Recessed Center Ceiling (ceiling, y: 2.73..2.77, x: 3.50..6.16, z: 0.40..4.50)
-  addCeilBox('ceiling', 3.50, 2.73, 0.40, 6.16, 2.77, 4.50, 0.001);
+  // Upper White Recessed Center Ceiling (ceiling, y: 2.73..2.77, x: 3.48..6.18, z: 1.36..4.50)
+  addCeilBox('ceiling', 3.48, 2.73, 1.36, 6.18, 2.77, 4.50, 0.001);
 
-  // 4 Continuous Glowing 2700K Indirect Cove LED Strips deeply tucked behind soffit lip (见光不见灯)
+  // 4 Continuous Glowing 3000K Indirect Cove LED Strips deeply tucked behind golden-teak lip (见光不见灯)
   const livingCoveMat = new THREE.MeshStandardMaterial({
-    color: 0xfff5e4,
-    emissive: new THREE.Color(0xffd490),
+    color: 0xfff6e8,
+    emissive: new THREE.Color(0xffd99e),
     emissiveIntensity: 0.40,
     roughness: 0.3,
   });
@@ -674,18 +700,21 @@ export function buildHomeShell(ctx) {
     m.receiveShadow = false;
     ceilingGroup.add(m);
   };
-  addCoveStrip(4.83, 2.642, 0.415, 2.62, 0.018); // North (deeply tucked behind wood lip)
-  addCoveStrip(4.83, 2.642, 4.485, 2.62, 0.018); // South
-  addCoveStrip(3.515, 2.642, 2.45, 0.018, 4.04); // West
-  addCoveStrip(6.145, 2.642, 2.45, 0.018, 4.04); // East
+  addCoveStrip(4.83, 2.642, 1.375, 2.64, 0.018); // North (deeply tucked behind wood lip)
+  addCoveStrip(4.83, 2.642, 4.485, 2.64, 0.018); // South
+  addCoveStrip(3.495, 2.642, 2.93, 0.018, 3.10); // West
+  addCoveStrip(6.165, 2.642, 2.93, 0.018, 3.10); // East
 
-  // Concealed North Window Pelmet Wash Strip tucked behind wood soffit to graze 38 walnut slats
-  addCoveStrip(4.825, 2.586, -0.02, 2.90, 0.016);
+  // Slim recessed linear AC diffuser slot inside living north soffit band
+  addCeilBox('metal_black', 3.78, 2.576, 1.24, 5.88, 2.586, 1.30, 0.001);
 
-  // Slim recessed linear AC diffuser slot inside north soffit
-  addCeilBox('metal_black', 3.78, 2.576, 0.08, 5.88, 2.586, 0.145, 0.001);
+  // --- Balcony Clean White Ceiling (z: -0.35..0.92, x: 3.01..6.66, y: 2.58..2.75) ---
+  addCeilBox('ceiling', 3.01, 2.58, -0.35, 6.66, 2.75, 0.92, 0.001);
+  // Concealed blind-box linear wash slot & LED strip along z = -0.28, y = 2.56
+  addCeilBox('metal_black', 3.35, 2.574, -0.35, 6.30, 2.584, -0.26, 0.001);
+  addCoveStrip(4.825, 2.56, -0.28, 2.90, 0.016);
 
-  // Ultra-Slim Trimless Deep Anti-Glare Micro-Pinhole Downlights (r=22mm, completely flush, zero protruding trim!)
+  // Ultra-Slim Trimless Deep Anti-Glare Micro-Pinhole Downlights (r=20..22mm, completely flush, zero protruding trim!)
   const downlightLensMat = new THREE.MeshStandardMaterial({
     color: 0xfff5e3,
     emissive: new THREE.Color(0xffd79c),
@@ -704,12 +733,19 @@ export function buildHomeShell(ctx) {
     lens.castShadow = false;
     ceilingGroup.add(lens);
   };
-  // Subtle micro-pinholes in living recessed center ceiling + reading nook wash
+  // 2 ultra-slim trimless black micro-pinholes in balcony ceiling
+  for (const [bx, bz] of [
+    [4.15, 0.36],
+    [5.52, 0.36],
+  ]) {
+    addMicroPinhole(bx, 2.578, bz, 0.020);
+  }
+  // Subtle micro-pinholes in living recessed center ceiling
   for (const [lx, lz] of [
-    [4.18, 1.48],
-    [5.48, 1.48],
-    [4.18, 3.42],
-    [5.48, 3.42],
+    [4.18, 1.92],
+    [5.48, 1.92],
+    [4.18, 3.68],
+    [5.48, 3.68],
   ]) {
     addMicroPinhole(lx, 2.726, lz, 0.022);
   }
@@ -761,10 +797,11 @@ export function buildHomeShell(ctx) {
   // Register crisp 3D labels
   if (typeof ctx.addLabel === 'function') {
     const labels = [
-      { id: 'living', text: '客厅 · 回字原木边吊', position: [4.82, 2.08, 2.48] },
-      { id: 'foyer', text: '入户玄关 · 齐平石砖落尘区', position: [2.44, 1.98, 5.36] },
-      { id: 'tvWall', text: '暖灰微水泥电视墙', position: [6.42, 1.85, 3.20] },
-      { id: 'corridorVanity', text: '走廊端景 · 外置干区洗手台', position: [6.76, 1.92, 5.92] },
+      { id: 'living', text: '客厅 · 燕麦实木沙发与原木吊顶', position: [4.82, 2.08, 2.90] },
+      { id: 'foyer', text: '玄关 · 原木藤编换鞋与放菜驿站', position: [2.44, 1.98, 5.36] },
+      { id: 'tvWall', text: '通顶原木满墙书架电视墙', position: [6.42, 1.85, 2.85] },
+      { id: 'windowNook', text: '双柱垛阳光阳台 · 养花与阅读角', position: [4.82, 1.95, 0.35] },
+      { id: 'corridorVanity', text: '走廊端景 · 灰湖蓝干区洗手台', position: [6.76, 1.92, 5.92] },
       { id: 'myroom', text: '我的房间 · 已定稿 V3.4', position: [1.38, 2.02, 2.15] },
     ];
     for (const lb of labels) ctx.addLabel(lb);

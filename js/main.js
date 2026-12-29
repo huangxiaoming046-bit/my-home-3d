@@ -5,7 +5,7 @@ import { createContext } from './engine/context.js';
 import { createLoop } from './engine/loop.js';
 import { registerHomeMaterials } from './materials/homeMaterials.js';
 
-const VER = 'v6';
+const VER = 'v7';
 const errorOverlay = document.getElementById('error-overlay');
 const reportedErrors = new Set();
 
@@ -58,9 +58,9 @@ async function boot() {
     0.05,
     80
   );
-  // 初始机位：客厅全景，直观感受原木回字吊顶、实木美背沙发、微水泥电视墙与北窗百叶
-  camera.position.set(4.65, 1.48, 5.25);
-  camera.lookAt(4.95, 1.12, 1.75);
+  // 初始机位：方案C3 客厅全景（原木回字吊顶、满墙书架电视墙、燕麦实木沙发、竖格栅半隔断与双柱垛阳光阳台）
+  camera.position.set(4.62, 1.44, 5.20);
+  camera.lookAt(4.88, 1.15, 1.40);
   resizeViewport(renderer, camera, appEl, null);
 
   const ctx = createContext({

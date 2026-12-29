@@ -348,6 +348,76 @@ export function registerHomeMaterials(ctx) {
     sheenColor: new THREE.Color('#a4aaa1'),
   }));
 
+  // 18. Deep Sea Blue Matte Lacquer (方案C3 电视书架墙南端 1 组深海蓝点睛双抽)
+  extra.set('cabinet_deep_blue', new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#2c4860'),
+    roughness: 0.42, metalness: 0.02, clearcoat: 0.14, clearcoatRoughness: 0.45,
+  }));
+
+  // 19. Warm Honey-Caramel Full-Grain Leather (玄关换鞋卡座软垫 & 沙发焦糖皮抱枕)
+  {
+    const rng = seededRand(1909);
+    const map = makeCanvasTex(256, (g, S) => {
+      g.fillStyle = '#b46930';
+      g.fillRect(0, 0, S, S);
+      for (let i = 0; i < 900; i++) {
+        g.fillStyle = rng() > 0.5 ? 'rgba(235,175,112,0.08)' : 'rgba(92,44,14,0.09)';
+        g.beginPath();
+        g.arc(rng() * S, rng() * S, 1.5 + rng() * 6, 0, Math.PI * 2);
+        g.fill();
+      }
+    }, 2, 2, true);
+    extra.set('leather_honey_caramel', new THREE.MeshPhysicalMaterial({
+      map, roughness: 0.46, metalness: 0.0, clearcoat: 0.22, clearcoatRoughness: 0.38,
+    }));
+  }
+
+  // 20. Warm Cream Textured Woven Wool Rug (客厅暖米编织大地毯)
+  {
+    const rng = seededRand(2020);
+    const map = makeCanvasTex(256, (g, S) => {
+      g.fillStyle = '#e3dac9';
+      g.fillRect(0, 0, S, S);
+      for (let y = 0; y < S; y += 6) {
+        g.fillStyle = y % 12 === 0 ? 'rgba(176,158,132,0.22)' : 'rgba(255,250,240,0.25)';
+        g.fillRect(0, y, S, 3);
+      }
+      for (let x = 0; x < S; x += 8) {
+        g.fillStyle = 'rgba(155,138,114,0.14)';
+        g.fillRect(x, 0, 2, S);
+      }
+      for (let i = 0; i < 600; i++) {
+        g.fillStyle = rng() > 0.5 ? 'rgba(255,252,245,0.12)' : 'rgba(130,114,92,0.12)';
+        g.fillRect(rng() * S, rng() * S, 2, 2);
+      }
+    }, 8, 8, true);
+    extra.set('rug_cream_woven', new THREE.MeshPhysicalMaterial({
+      map, roughness: 0.94, metalness: 0.0, sheen: 0.45, sheenRoughness: 0.88,
+      sheenColor: new THREE.Color('#f4eee2'),
+    }));
+  }
+
+  // 21. Warm Oatmeal-Beige Textured Slub Linen (客厅燕麦亚麻实木框三人沙发)
+  {
+    const rng = seededRand(2121);
+    const map = makeCanvasTex(256, (g, S) => {
+      g.fillStyle = '#cfc4b2';
+      g.fillRect(0, 0, S, S);
+      for (let y = 0; y < S; y += 3) {
+        g.fillStyle = y % 6 === 0 ? 'rgba(255,248,236,0.12)' : 'rgba(140,124,102,0.10)';
+        g.fillRect(0, y, S, 1.5);
+      }
+      for (let i = 0; i < 700; i++) {
+        g.fillStyle = rng() > 0.5 ? 'rgba(248,240,226,0.10)' : 'rgba(118,104,86,0.10)';
+        g.fillRect(rng() * S, rng() * S, 3, 1.5);
+      }
+    }, 6, 6, true);
+    extra.set('fabric_sofa_oatmeal', new THREE.MeshPhysicalMaterial({
+      map, roughness: 0.90, metalness: 0.0, sheen: 0.42, sheenRoughness: 0.80,
+      sheenColor: new THREE.Color('#ece4d6'),
+    }));
+  }
+
   // Patch lib.get / lib.has / lib.materials cleanly
   const origGet = lib.get.bind(lib);
   const origHas = lib.has.bind(lib);

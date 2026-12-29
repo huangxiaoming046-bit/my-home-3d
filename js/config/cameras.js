@@ -28,37 +28,37 @@ export const CAMERAS = {
 
   flyDuration: 1.15,
 
-  // 7 个核心机位：默认开屏即「客厅全景」，一键赏玄关、美背过道、电视墙、窗边阅读角、全屋鸟瞰与我的房间
+  // 7 个核心机位：默认开屏即「方案C3 客厅全景」，一键赏玄关、满墙书架、茶水吧过道、双柱垛阳光阳台、全屋鸟瞰与我的房间
   presets: [
     {
       id: 'living',
       name: '客厅全景',
-      position: [4.65, 1.48, 5.25],
-      target: [4.95, 1.12, 1.75],
+      position: [4.62, 1.44, 5.20],
+      target: [4.88, 1.15, 1.40],
     },
     {
       id: 'foyer',
       name: '入户玄关',
-      position: [1.70, 1.50, 5.42],
-      target: [4.85, 1.12, 5.18],
+      position: [1.66, 1.45, 5.44],
+      target: [5.20, 1.15, 5.22],
     },
     {
       id: 'tvWall',
-      name: '微水泥电视墙',
-      position: [4.28, 1.32, 3.12],
-      target: [6.55, 1.18, 2.95],
+      name: '满墙书架电视墙',
+      position: [4.18, 1.34, 3.05],
+      target: [6.48, 1.24, 2.90],
     },
     {
       id: 'sofaBack',
-      name: '美背与过道',
-      position: [3.38, 1.46, 4.78],
-      target: [4.35, 1.02, 2.25],
+      name: '茶水吧与过道',
+      position: [3.46, 1.42, 4.32],
+      target: [3.62, 1.12, 1.55],
     },
     {
       id: 'windowNook',
-      name: '窗边休闲角',
-      position: [5.55, 1.32, 2.75],
-      target: [4.68, 0.96, 0.72],
+      name: '双柱垛阳光阳台',
+      position: [4.85, 1.34, 2.45],
+      target: [4.85, 1.02, 0.20],
     },
     {
       id: 'overview',
@@ -75,11 +75,11 @@ export const CAMERAS = {
   ],
 
   targets: {
-    living: { presetId: 'living', position: [4.65, 1.48, 5.25], target: [4.95, 1.12, 1.75] },
-    foyer: { presetId: 'foyer', position: [1.70, 1.50, 5.42], target: [4.85, 1.12, 5.18] },
-    tvWall: { presetId: 'tvWall', position: [4.28, 1.32, 3.12], target: [6.55, 1.18, 2.95] },
-    sofaBack: { presetId: 'sofaBack', position: [3.38, 1.46, 4.78], target: [4.35, 1.02, 2.25] },
-    windowNook: { presetId: 'windowNook', position: [5.55, 1.32, 2.75], target: [4.68, 0.96, 0.72] },
+    living: { presetId: 'living', position: [4.62, 1.44, 5.20], target: [4.88, 1.15, 1.40] },
+    foyer: { presetId: 'foyer', position: [1.66, 1.45, 5.44], target: [5.20, 1.15, 5.22] },
+    tvWall: { presetId: 'tvWall', position: [4.18, 1.34, 3.05], target: [6.48, 1.24, 2.90] },
+    sofaBack: { presetId: 'sofaBack', position: [3.46, 1.42, 4.32], target: [3.62, 1.12, 1.55] },
+    windowNook: { presetId: 'windowNook', position: [4.85, 1.34, 2.45], target: [4.85, 1.02, 0.20] },
     corridorVanity: { presetId: 'foyer', position: [5.20, 1.48, 5.15], target: [6.85, 1.18, 5.78] },
     overview: { presetId: 'overview', position: [5.15, 12.8, 12.6], target: [5.05, 0.5, 4.85] },
     myroom: { presetId: 'myroom', position: [2.22, 1.52, 2.52], target: [0.96, 1.04, 1.42] },
