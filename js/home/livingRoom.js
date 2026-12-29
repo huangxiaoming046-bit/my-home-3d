@@ -3,7 +3,7 @@
 // Palette: 70% Warm Golden Teak & Oak + 20% Oatmeal/Caramel/Greenery + ~8% Deep Sea Blue
 // Lighting: STRICTLY ZERO prominent light fixtures (only concealed LED strips)
 // Coordinate system: Origin (0,0,0) = NW corner of My Room; +x East, +z South, +y Up
-// Living Room x: 3.01..6.66 | Balcony z: -0.35..0.92 | Twin Piers z: 0.92..1.18
+// Living Room x: 3.01..6.66 | Balcony z: -0.39..0.81 | Twin Piers z: 0.81..1.05 (550mm wide)
 // =========================================================================
 
 import * as THREE from 'three';
@@ -746,18 +746,18 @@ export function buildLivingRoom(ctx) {
 
   // =======================================================================
   // 1. JAPANESE VERTICAL GOLDEN-TEAK SLATTED HALF-SCREEN
-  //    (x: 3.01..3.53, z = 4.46, y: 0..2.58)
+  //    (x: 3.01..3.55, z = 4.62, y: 0..2.58)
   // =======================================================================
   {
     const x0 = 3.01;
-    const x1 = 3.53;
-    const zC = 4.46;
+    const x1 = 3.55;
+    const zC = 4.62;
     const h = 2.58;
     const stileW = 0.036;
     const frameD = 0.042;
     const railH = 0.036;
-    const innerSpan = x1 - x0 - stileW * 2; // 0.448m
-    const innerMidX = (x0 + x1) * 0.5; // 3.27m
+    const innerSpan = x1 - x0 - stileW * 2; // 0.468m
+    const innerMidX = (x0 + x1) * 0.5; // 3.28m
 
     // Outer perimeter stiles & rails
     batch.addBox('wood_golden_teak', stileW, h, frameD, {
@@ -1805,17 +1805,17 @@ export function buildLivingRoom(ctx) {
 
   // =======================================================================
   // 4. WEST WALL COMPACT FAMILY TEA & COFFEE BAR + MINIMALIST WALL PRINT
-  //    (x: 3.01..3.39, z: 1.20..2.10, y: 0..0.86)
+  //    (x: 3.01..3.39, z: 1.08..2.08, y: 0..0.86)
   // =======================================================================
   {
     const x0 = 3.01;
     const x1 = 3.39;
-    const z0 = 1.20;
-    const z1 = 2.10;
+    const z0 = 1.08;
+    const z1 = 2.08;
     const cabD = x1 - x0; // 0.38m
-    const cabW = z1 - z0; // 0.90m
+    const cabW = z1 - z0; // 1.00m
     const cabCX = (x0 + x1) * 0.5; // 3.20
-    const cabCZ = (z0 + z1) * 0.5; // 1.65
+    const cabCZ = (z0 + z1) * 0.5; // 1.58
     const kickH = 0.07;
     const topY = 0.86;
 
@@ -1859,9 +1859,9 @@ export function buildLivingRoom(ctx) {
     }
 
     // --- 4a. Countertop Real-Life Tea & Coffee Gear (y = 0.860) ---
-    // Clear glass electric wellness tea kettle (养生壶) at (3.24, 0.86, 1.40)
+    // Clear glass electric wellness tea kettle (养生壶) at (3.24, 0.86, 1.33)
     const kx = 3.24;
-    const kz = 1.40;
+    const kz = 1.33;
     batch.addCylinder('metal_black', 0.074, 0.078, 0.024, 24, { pos: [kx, topY + 0.012, kz] });
     batch.addCylinder('metal_brass', 0.005, 0.005, 0.004, 8, { pos: [kx + 0.068, topY + 0.016, kz + 0.02], rot: [0, 0, Math.PI * 0.5] });
     // Clear glass kettle body (non-shadow-casting!)
@@ -1894,17 +1894,17 @@ export function buildLivingRoom(ctx) {
 
     // 2 ceramic tea canisters with turned golden-teak lids
     for (const [cx, cz, h, mat] of [
-      [3.20, 1.62, 0.115, 'ceramic_white'],
-      [3.26, 1.72, 0.095, 'ceramic_amber'],
+      [3.20, 1.55, 0.115, 'ceramic_white'],
+      [3.26, 1.65, 0.095, 'ceramic_amber'],
     ]) {
       batch.addCylinder(mat, 0.038, 0.038, h, 20, { pos: [cx, topY + h * 0.5, cz] });
       batch.addCylinder('wood_golden_teak', 0.040, 0.040, 0.018, 20, { pos: [cx, topY + h + 0.009, cz] });
       batch.addCylinder('wood_golden_teak', 0.010, 0.008, 0.012, 12, { pos: [cx, topY + h + 0.022, cz] });
     }
 
-    // Glass pour-over coffee carafe + cone dripper (3.22, 0.86, 1.86)
+    // Glass pour-over coffee carafe + cone dripper (3.22, 0.86, 1.79)
     const px = 3.22;
-    const pz = 1.86;
+    const pz = 1.79;
     const carafe = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.056, 0.115, 22), kettleMat);
     carafe.position.set(px, topY + 0.0575, pz);
     carafe.castShadow = false;
@@ -1919,7 +1919,7 @@ export function buildLivingRoom(ctx) {
 
     // Small wooden fruit bowl with 3 vibrant oranges
     const sbX = 3.24;
-    const sbZ = 2.00;
+    const sbZ = 1.93;
     const smBowlPts = [
       new THREE.Vector2(0.001, 0.0),
       new THREE.Vector2(0.042, 0.0),
@@ -1940,8 +1940,8 @@ export function buildLivingRoom(ctx) {
       ctx.addEmissive('tea_bar_shelf_led', teaShelfLedMat, { day: 0.28, dusk: 1.05, night: 1.85 });
     }
     const shelves = [
-      { z0: 1.24, z1: 1.98, topY: 1.38 },
-      { z0: 1.36, z1: 2.06, topY: 1.72 },
+      { z0: 1.12, z1: 1.92, topY: 1.38 },
+      { z0: 1.26, z1: 2.02, topY: 1.72 },
     ];
     for (const sh of shelves) {
       const len = sh.z1 - sh.z0;
@@ -1960,19 +1960,19 @@ export function buildLivingRoom(ctx) {
 
     // Lower shelf styling (y = 1.38)
     for (let m = 0; m < 3; m++) {
-      batch.addCylinder('ceramic_white', 0.030, 0.026, 0.072, 16, { pos: [3.13, 1.416, 1.36 + m * 0.095] });
+      batch.addCylinder('ceramic_white', 0.030, 0.026, 0.072, 16, { pos: [3.13, 1.416, 1.26 + m * 0.095] });
     }
     // Stacked small tea bowls
     for (let b = 0; b < 3; b++) {
-      batch.addCylinder('stone_misty_gray', 0.048, 0.034, 0.030, 18, { pos: [3.13, 1.395 + b * 0.026, 1.66] });
+      batch.addCylinder('stone_misty_gray', 0.048, 0.034, 0.030, 18, { pos: [3.13, 1.395 + b * 0.026, 1.58] });
     }
     // Small stoneware jug
-    batch.addCylinder('ceramic_amber', 0.028, 0.038, 0.135, 18, { pos: [3.14, 1.447, 1.84] });
+    batch.addCylinder('ceramic_amber', 0.028, 0.038, 0.135, 18, { pos: [3.14, 1.447, 1.78] });
 
     // Upper shelf styling (y = 1.72): leaning framed print + tea tins + mug
     const miniTex = createWoodblockPrintTexture('botanical');
     const miniFrameGrp = new THREE.Group();
-    miniFrameGrp.position.set(3.055, 1.845, 1.56);
+    miniFrameGrp.position.set(3.055, 1.845, 1.48);
     miniFrameGrp.rotation.z = 0.12;
     root.add(miniFrameGrp);
     const mfBox = new THREE.Mesh(new RoundedBoxGeometry(0.018, 0.24, 0.19, 1, 0.002), ctx.mat('wood_golden_teak'));
@@ -1983,9 +1983,9 @@ export function buildLivingRoom(ctx) {
     mfArt.rotation.y = Math.PI * 0.5;
     miniFrameGrp.add(mfArt);
 
-    batch.addCylinder('ceramic_white', 0.034, 0.034, 0.115, 18, { pos: [3.14, 1.778, 1.80] });
-    batch.addCylinder('wood_golden_teak', 0.036, 0.036, 0.014, 18, { pos: [3.14, 1.842, 1.80] });
-    batch.addCylinder('stone_misty_gray', 0.030, 0.028, 0.088, 18, { pos: [3.14, 1.764, 1.93] });
+    batch.addCylinder('ceramic_white', 0.034, 0.034, 0.115, 18, { pos: [3.14, 1.778, 1.74] });
+    batch.addCylinder('wood_golden_teak', 0.036, 0.036, 0.014, 18, { pos: [3.14, 1.842, 1.74] });
+    batch.addCylinder('stone_misty_gray', 0.030, 0.028, 0.088, 18, { pos: [3.14, 1.764, 1.87] });
 
     // --- 4c. South of My Room Door: Slim Warm-Oak Framed Minimalist Woodblock Print ---
     // (x = 3.02, centered z = 3.65, w = 0.48m, h = 0.65m, y: 1.15..1.80)
@@ -2008,16 +2008,16 @@ export function buildLivingRoom(ctx) {
 
   // =======================================================================
   // 5. SUNLIT ENCLOSED BALCONY BEYOND TWIN STRUCTURAL PIERS
-  //    (z: -0.35..0.92, x: 3.01..6.66)
+  //    (z: -0.39..0.81, x: 3.01..6.66)
   // =======================================================================
   {
-    // --- 5a. West Balcony Built-In Warm-Oak Storage Cabinet (x: 3.01..3.45, z: -0.32..0.90, y: 0..2.58) ---
+    // --- 5a. West Balcony Built-In Warm-Oak Storage Cabinet (x: 3.01..3.54, z: -0.36..0.80, y: 0..2.58) ---
     const bcX0 = 3.01;
-    const bcX1 = 3.45;
-    const bcZ0 = -0.32;
-    const bcZ1 = 0.90;
-    const bcD = bcX1 - bcX0; // 0.44m
-    const bcW = bcZ1 - bcZ0; // 1.22m
+    const bcX1 = 3.54;
+    const bcZ0 = -0.36;
+    const bcZ1 = 0.80;
+    const bcD = bcX1 - bcX0; // 0.53m
+    const bcW = bcZ1 - bcZ0; // 1.16m
     const bcCX = (bcX0 + bcX1) * 0.5;
     const bcCZ = (bcZ0 + bcZ1) * 0.5;
     const bcH = 2.58;
@@ -2050,15 +2050,15 @@ export function buildLivingRoom(ctx) {
       });
     }
 
-    // --- 5b. Window Planter Bench / Low Wooden Plant Shelf (x: 3.60..5.12, z: -0.30..0.04, y: 0..0.44) ---
-    const pbX0 = 3.60;
-    const pbX1 = 5.12;
-    const pbZ0 = -0.30;
-    const pbZ1 = 0.04;
-    const pbW = pbX1 - pbX0; // 1.52m
-    const pbD = pbZ1 - pbZ0; // 0.34m
-    const pbCX = (pbX0 + pbX1) * 0.5; // 4.36
-    const pbCZ = (pbZ0 + pbZ1) * 0.5; // -0.13
+    // --- 5b. Window Planter Bench / Low Wooden Plant Shelf (x: 3.64..5.10, z: -0.35..-0.02, y: 0..0.44) ---
+    const pbX0 = 3.64;
+    const pbX1 = 5.10;
+    const pbZ0 = -0.35;
+    const pbZ1 = -0.02;
+    const pbW = pbX1 - pbX0; // 1.46m
+    const pbD = pbZ1 - pbZ0; // 0.33m
+    const pbCX = (pbX0 + pbX1) * 0.5; // 4.37
+    const pbCZ = (pbZ0 + pbZ1) * 0.5; // -0.185
     const pbH = 0.44;
 
     // 4 sturdy tapered legs + mid support leg
@@ -2095,11 +2095,11 @@ export function buildLivingRoom(ctx) {
     }
 
     // 2 woven rattan gardening baskets on lower shelf
-    addRattanBasket(3.96, 0.135, -0.13, 0.34, 0.19, 0.24, '+z');
-    addRattanBasket(4.74, 0.135, -0.13, 0.34, 0.19, 0.24, '+z');
+    addRattanBasket(3.96, 0.135, -0.185, 0.34, 0.19, 0.24, '+z');
+    addRattanBasket(4.74, 0.135, -0.185, 0.34, 0.19, 0.24, '+z');
     // Cute tiny brass watering-can spout peeking above right gardening basket
-    addStrut(batch, 'metal_brass', [4.80, 0.26, -0.14], [4.90, 0.36, -0.05], 0.006, 0.010, 8);
-    batch.addCylinder('metal_brass', 0.012, 0.008, 0.010, 10, { pos: [4.905, 0.365, -0.045], rot: [0.6, 0.4, 0] });
+    addStrut(batch, 'metal_brass', [4.80, 0.26, -0.195], [4.90, 0.36, -0.105], 0.006, 0.010, 8);
+    batch.addCylinder('metal_brass', 0.012, 0.008, 0.010, 10, { pos: [4.905, 0.365, -0.100], rot: [0.6, 0.4, 0] });
 
     // 6 varied terracotta/ceramic/stoneware pots bursting with lush layered greenery!
     const potTopY = pbH;
@@ -2131,25 +2131,25 @@ export function buildLivingRoom(ctx) {
     const balconyLeafPinnate = [];
     const dObj = new THREE.Object3D();
 
-    // Pot 1 (x = 3.74): Terracotta — upright Snake Plant swords
-    addPlanterPot(3.74, -0.14, 0.068, 0.088, 0.175, terracottaMat, true);
+    // Pot 1 (x = 3.77): Terracotta — upright Snake Plant swords
+    addPlanterPot(3.77, -0.195, 0.068, 0.088, 0.175, terracottaMat, true);
     for (let i = 0; i < 9; i++) {
       const ang = (i / 9) * Math.PI * 2 + 0.3;
       const rad = 0.012 + (i % 3) * 0.018;
       const bh = 0.24 + (i % 4) * 0.075;
       batch.addBox('plant_leaf', 0.036, bh, 0.007, {
-        pos: [3.74 + Math.cos(ang) * rad, potTopY + 0.165 + bh * 0.45, -0.14 + Math.sin(ang) * rad],
+        pos: [3.77 + Math.cos(ang) * rad, potTopY + 0.165 + bh * 0.45, -0.195 + Math.sin(ang) * rad],
         rot: [(rng() - 0.5) * 0.20, ang, (rng() - 0.5) * 0.20],
         radius: 0.002,
       });
     }
 
-    // Pot 2 (x = 4.00): White ribbed ceramic — feathery arching fern
-    addPlanterPot(4.00, -0.10, 0.062, 0.080, 0.135, 'ceramic_white');
+    // Pot 2 (x = 4.02): White ribbed ceramic — feathery arching fern
+    addPlanterPot(4.02, -0.155, 0.062, 0.080, 0.135, 'ceramic_white');
     for (let i = 0; i < 16; i++) {
       const ang = (i / 16) * Math.PI * 2 + rng() * 0.25;
       const elev = 0.35 + rng() * 0.65;
-      dObj.position.set(4.00 + Math.cos(ang) * 0.018, potTopY + 0.125, -0.10 + Math.sin(ang) * 0.018);
+      dObj.position.set(4.02 + Math.cos(ang) * 0.018, potTopY + 0.125, -0.155 + Math.sin(ang) * 0.018);
       dObj.lookAt(dObj.position.x + Math.cos(ang) * 0.25, dObj.position.y + elev * 0.22, dObj.position.z + Math.sin(ang) * 0.25);
       const sc = 1.65 + rng() * 0.95;
       dObj.scale.set(sc * 0.9, sc, sc * 1.1);
@@ -2157,15 +2157,15 @@ export function buildLivingRoom(ctx) {
       balconyLeafPinnate.push(dObj.matrix.clone());
     }
 
-    // Pot 3 (x = 4.25): Misty-gray stoneware — trailing ivy cascading south (+Z) over bench lip!
-    addTrailingPothos(4.25, potTopY, -0.06, 0, 0.38, 1.5, 'balcony_ivy', {
+    // Pot 3 (x = 4.26): Misty-gray stoneware — trailing ivy cascading south (+Z) over bench lip!
+    addTrailingPothos(4.26, potTopY, -0.115, 0, 0.38, 1.5, 'balcony_ivy', {
       spillDirZ: 1,
       potMatKey: 'stone_misty_gray',
       rimMatKey: 'wood_golden_teak',
     });
     for (let i = 0; i < 12; i++) {
       const ang = (i / 12) * Math.PI * 2;
-      dObj.position.set(4.25 + Math.cos(ang) * 0.03, potTopY + 0.14 + rng() * 0.04, -0.06 + Math.sin(ang) * 0.03);
+      dObj.position.set(4.26 + Math.cos(ang) * 0.03, potTopY + 0.14 + rng() * 0.04, -0.115 + Math.sin(ang) * 0.03);
       dObj.lookAt(dObj.position.x + Math.cos(ang) * 0.2, dObj.position.y + 0.08 - rng() * 0.16, dObj.position.z + Math.sin(ang) * 0.2);
       const sc = 0.95 + rng() * 0.45;
       dObj.scale.set(sc, sc, sc);
@@ -2174,14 +2174,14 @@ export function buildLivingRoom(ctx) {
     }
 
     // Pot 4 (x = 4.49): Terracotta dark — lush broad tropical ficus / monstera cluster
-    addPlanterPot(4.49, -0.15, 0.078, 0.098, 0.19, terracottaDarkMat, true);
+    addPlanterPot(4.49, -0.205, 0.078, 0.098, 0.19, terracottaDarkMat, true);
     for (let i = 0; i < 14; i++) {
       const ang = (i / 14) * Math.PI * 2 + rng() * 0.3;
       const stemH = 0.14 + rng() * 0.18;
       const tipX = 4.49 + Math.cos(ang) * (0.06 + rng() * 0.08);
       const tipY = potTopY + 0.175 + stemH;
-      const tipZ = -0.15 + Math.sin(ang) * (0.05 + rng() * 0.06);
-      addStrut(batch, 'plant_leaf', [4.49, potTopY + 0.17, -0.15], [tipX, tipY, tipZ], 0.0025, 0.004, 6);
+      const tipZ = -0.205 + Math.sin(ang) * (0.05 + rng() * 0.06);
+      addStrut(batch, 'plant_leaf', [4.49, potTopY + 0.17, -0.205], [tipX, tipY, tipZ], 0.0025, 0.004, 6);
       dObj.position.set(tipX, tipY, tipZ);
       dObj.lookAt(tipX + Math.cos(ang) * 0.25, tipY + 0.04, tipZ + Math.sin(ang) * 0.25);
       const sc = 1.45 + rng() * 0.65;
@@ -2190,11 +2190,11 @@ export function buildLivingRoom(ctx) {
       balconyLeafBroad.push(dObj.matrix.clone());
     }
 
-    // Pot 5 (x = 4.77): Amber ceramic — compact fern tuft
-    addPlanterPot(4.77, -0.10, 0.056, 0.072, 0.125, 'ceramic_amber');
+    // Pot 5 (x = 4.76): Amber ceramic — compact fern tuft
+    addPlanterPot(4.76, -0.155, 0.056, 0.072, 0.125, 'ceramic_amber');
     for (let i = 0; i < 14; i++) {
       const ang = (i / 14) * Math.PI * 2 + 0.15;
-      dObj.position.set(4.77 + Math.cos(ang) * 0.015, potTopY + 0.115, -0.10 + Math.sin(ang) * 0.015);
+      dObj.position.set(4.76 + Math.cos(ang) * 0.015, potTopY + 0.115, -0.155 + Math.sin(ang) * 0.015);
       dObj.lookAt(dObj.position.x + Math.cos(ang) * 0.24, dObj.position.y + 0.12 + rng() * 0.14, dObj.position.z + Math.sin(ang) * 0.24);
       const sc = 1.35 + rng() * 0.65;
       dObj.scale.set(sc, sc, sc);
@@ -2202,12 +2202,12 @@ export function buildLivingRoom(ctx) {
       balconyLeafPinnate.push(dObj.matrix.clone());
     }
 
-    // Pot 6 (x = 4.98): Terracotta mini pot — lush heart-leaf pothos cluster
-    addPlanterPot(4.98, -0.15, 0.054, 0.070, 0.120, terracottaMat, true);
+    // Pot 6 (x = 4.96): Terracotta mini pot — lush heart-leaf pothos cluster
+    addPlanterPot(4.96, -0.205, 0.054, 0.070, 0.120, terracottaMat, true);
     for (let i = 0; i < 14; i++) {
       const ang = (i / 14) * Math.PI * 2;
       const r = 0.02 + rng() * 0.035;
-      dObj.position.set(4.98 + Math.cos(ang) * r, potTopY + 0.12 + rng() * 0.06, -0.15 + Math.sin(ang) * r);
+      dObj.position.set(4.96 + Math.cos(ang) * r, potTopY + 0.12 + rng() * 0.06, -0.205 + Math.sin(ang) * r);
       dObj.lookAt(dObj.position.x + Math.cos(ang) * 0.2, dObj.position.y + (rng() - 0.35) * 0.16, dObj.position.z + Math.sin(ang) * 0.2);
       const sc = 1.0 + rng() * 0.55;
       dObj.scale.set(sc, sc, sc);
@@ -2238,13 +2238,13 @@ export function buildLivingRoom(ctx) {
     addInstLeaves(leafGeoBroad, balconyLeafBroad, 'balcony_planter_broad_leaves', [0.74, 0.96, 0.66]);
     addInstLeaves(leafGeoPinnate, balconyLeafPinnate, 'balcony_planter_fern_leaves', [0.86, 1.05, 0.70]);
 
-    // --- 5c. Sunlit Reading Corner (x: 5.15..6.15, z: 0.05..0.85) ---
-    // Sculptural Bent-Wood Lounge Chair at (5.72, 0, 0.34), local front = +X,
+    // --- 5c. Sunlit Reading Corner (x: 5.10..6.05, z: 0.02..0.76) ---
+    // Sculptural Bent-Wood Lounge Chair at (5.64, 0, 0.30), local front = +X,
     // rotation.y = -135° (-3π/4) -> faces SW (-0.707, +0.707) into living room & sunlight!
     {
       const bwChair = new THREE.Group();
       bwChair.name = 'balcony_bentwood_chair';
-      bwChair.position.set(5.72, 0, 0.34);
+      bwChair.position.set(5.64, 0, 0.30);
       bwChair.rotation.y = -Math.PI * 0.75; // -135° -> SW toward living room!
       root.add(bwChair);
 
@@ -2296,10 +2296,10 @@ export function buildLivingRoom(ctx) {
       bwChair.add(lumMesh);
     }
 
-    // Tiny Turned Round Wooden Tea Stool (Ø300mm, h=0.36m) at (5.22, 0, 0.38)
+    // Tiny Turned Round Wooden Tea Stool (Ø300mm, h=0.36m) at (5.16, 0, 0.34)
     {
-      const tsX = 5.22;
-      const tsZ = 0.38;
+      const tsX = 5.16;
+      const tsZ = 0.34;
       const tsH = 0.36;
       const seatPts = [
         new THREE.Vector2(0.001, 0.0),
@@ -2337,10 +2337,10 @@ export function buildLivingRoom(ctx) {
       batch.addCylinder('ceramic_amber', 0.021, 0.021, 0.003, 14, { pos: [tsX + 0.02, tsH + 0.042, tsZ - 0.02] });
     }
 
-    // --- 5d. East Balcony Tall Potted Indoor Tree (x = 6.40, z = 0.46, reaches y = 1.85m!) ---
+    // --- 5d. East Balcony Tall Potted Indoor Tree (x = 6.36, z = 0.36, reaches y = 1.85m!) ---
     {
-      const tx = 6.40;
-      const tz = 0.46;
+      const tx = 6.36;
+      const tz = 0.36;
       const standH = 0.10;
 
       // Low 4-legged dark wood plant stand
@@ -2385,7 +2385,7 @@ export function buildLivingRoom(ctx) {
         thetaLength: Math.PI * 0.5,
       });
 
-      // Graceful multi-stemmed indoor tree reaching y = 1.85m (branches strictly x <= 6.62, z >= -0.25!)
+      // Graceful multi-stemmed indoor tree reaching y = 1.85m (branches strictly x <= 6.60, -0.30 <= z <= 0.76!)
       const stemGeos = [];
       const treeMats = [];
       const heightRatios = [];
@@ -2400,7 +2400,7 @@ export function buildLivingRoom(ctx) {
       ];
 
       mainBranches.forEach((br, bi) => {
-        const worldPts = br.pts.map(([dx, dy, dz]) => new THREE.Vector3(Math.min(6.58, tx + dx), dy, Math.max(-0.22, tz + dz)));
+        const worldPts = br.pts.map(([dx, dy, dz]) => new THREE.Vector3(Math.min(6.60, tx + dx), dy, THREE.MathUtils.clamp(tz + dz, -0.30, 0.76)));
         const curve = new THREE.CatmullRomCurve3(worldPts);
         const tGeo = new THREE.TubeGeometry(curve, 14, (br.rBase + br.rTip) * 0.5, 7, false);
         const pAttr = tGeo.attributes.position;
@@ -2426,11 +2426,11 @@ export function buildLivingRoom(ctx) {
           const dir = new THREE.Vector3(Math.cos(yaw) * 0.85, 0.30 + rng() * 0.45, Math.sin(yaw) * 0.85).normalize();
           const mid = origin.clone().addScaledVector(dir, twigLen * 0.55);
           const tip = origin.clone().addScaledVector(dir, twigLen).add(new THREE.Vector3(0, -0.025, 0));
-          // Strictly clamp west of east wall (x <= 6.60) & south of north window (z >= -0.24)
+          // Strictly clamp west of east wall (x <= 6.60), south of north window (z >= -0.30) & behind East Pier (z <= 0.76)
           mid.x = Math.min(6.59, mid.x);
           tip.x = Math.min(6.60, tip.x);
-          mid.z = Math.max(-0.23, mid.z);
-          tip.z = Math.max(-0.24, tip.z);
+          mid.z = THREE.MathUtils.clamp(mid.z, -0.29, 0.75);
+          tip.z = THREE.MathUtils.clamp(tip.z, -0.30, 0.76);
           const twigCurve = new THREE.CatmullRomCurve3([origin, mid, tip]);
           stemGeos.push(new THREE.TubeGeometry(twigCurve, 6, 0.0022, 5, false));
 

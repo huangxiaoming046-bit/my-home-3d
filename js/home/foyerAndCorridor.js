@@ -425,14 +425,14 @@ export function buildFoyerAndCorridor(ctx) {
 
   // ==========================================================
   // 1. SOLID WALNUT FRONT ENTRY DOOR + FLUTED SIDELIGHT + SMART LOCK
-  //    x = 1.45, z: 4.92..5.96, y: 0..2.12 (NO ceiling drum light!)
+  //    x = 1.83, z: 5.10..6.10, y: 0..2.12 (NO ceiling drum light!)
   // ==========================================================
   {
-    const dx = 1.45;
-    const zMin = 4.92;
-    const zMax = 5.96;
-    const zMid = (zMin + zMax) * 0.5; // 5.44
-    const doorW = zMax - zMin; // 1.04
+    const dx = 1.83;
+    const zMin = 5.10;
+    const zMax = 6.10;
+    const zMid = (zMin + zMax) * 0.5; // 5.60
+    const doorW = zMax - zMin; // 1.00
     const doorH = 2.12;
     const leafThick = 0.056;
 
@@ -481,7 +481,7 @@ export function buildFoyerAndCorridor(ctx) {
       });
     }
 
-    // Solid Walnut Door Leaf (z: 4.956..5.924, y: 0.016..2.084)
+    // Solid Walnut Door Leaf (z: 5.136..6.064, y: 0.016..2.084)
     const lz0 = zMin + 0.036;
     const lz1 = zMax - 0.036;
     const ly0 = 0.016;
@@ -489,11 +489,12 @@ export function buildFoyerAndCorridor(ctx) {
     const lh = ly1 - ly0; // 2.068
     const lMidY = (ly0 + ly1) * 0.5;
 
-    // Slim frosted fluted glass sidelight strip (width 0.14m at z: 5.754..5.894)
+    // Slim frosted fluted glass sidelight strip (width 0.14m at z: 5.894..6.034)
     const gW = 0.14;
-    const gz0 = 5.754;
-    const gz1 = gz0 + gW; // 5.894
-    const gzMid = (gz0 + gz1) * 0.5;
+    const hingeStileW = 0.030;
+    const gz1 = lz1 - hingeStileW; // 6.034
+    const gz0 = gz1 - gW; // 5.894
+    const gzMid = (gz0 + gz1) * 0.5; // 5.964
     const gy0 = 0.18;
     const gy1 = 1.92;
     const gh = gy1 - gy0;
@@ -535,40 +536,48 @@ export function buildFoyerAndCorridor(ctx) {
       'entry_sidelight_glass'
     );
 
-    // Center mullion stile separating panel & glass (z: 5.696..5.754)
-    batch.addBox('wood_teak_brown', leafThick, lh, 0.058, {
-      pos: [dx, lMidY, 5.725],
+    // Center mullion stile separating panel & glass (z: 5.836..5.894)
+    const mullionW = 0.058;
+    const mullionZ1 = gz0;
+    const mullionZ0 = mullionZ1 - mullionW; // 5.836
+    batch.addBox('wood_teak_brown', leafThick, lh, mullionW, {
+      pos: [dx, lMidY, (mullionZ0 + mullionZ1) * 0.5],
       radius: 0.003,
       grain: 'y',
     });
 
-    // Main Walnut Frame-and-Panel Section (z: 4.956..5.696)
-    batch.addBox('wood_teak_brown', leafThick, lh, 5.164 - lz0, {
-      pos: [dx, lMidY, (lz0 + 5.164) * 0.5],
+    // Main Walnut Frame-and-Panel Section (z: 5.136..5.836)
+    const lockStileW = 0.196;
+    const innerStileW = 0.096;
+    const panelZ0 = lz0 + lockStileW; // 5.332
+    const panelZ1 = mullionZ0 - innerStileW; // 5.740
+    const pW = panelZ1 - panelZ0; // 0.408
+    const pH = 1.64;
+    const pMidZ = (panelZ0 + panelZ1) * 0.5; // 5.536
+    const pMidY = 1.06;
+
+    batch.addBox('wood_teak_brown', leafThick, lh, lockStileW, {
+      pos: [dx, lMidY, (lz0 + panelZ0) * 0.5],
       radius: 0.004,
       grain: 'y',
     });
-    batch.addBox('wood_teak_brown', leafThick, lh, 0.100, {
-      pos: [dx, lMidY, 5.646],
+    batch.addBox('wood_teak_brown', leafThick, lh, innerStileW, {
+      pos: [dx, lMidY, (panelZ1 + mullionZ0) * 0.5],
       radius: 0.004,
       grain: 'y',
     });
-    batch.addBox('wood_teak_brown', leafThick, 0.224, 0.432, {
-      pos: [dx, 0.128, 5.380],
+    batch.addBox('wood_teak_brown', leafThick, 0.224, pW, {
+      pos: [dx, 0.128, pMidZ],
       radius: 0.004,
       grain: 'z',
     });
-    batch.addBox('wood_teak_brown', leafThick, 0.204, 0.432, {
-      pos: [dx, 1.982, 5.380],
+    batch.addBox('wood_teak_brown', leafThick, 0.204, pW, {
+      pos: [dx, 1.982, pMidZ],
       radius: 0.004,
       grain: 'z',
     });
 
-    // Tall vertical recessed center panel (z: 5.164..5.596, y: 0.24..1.88)
-    const pW = 0.432;
-    const pH = 1.64;
-    const pMidZ = 5.380;
-    const pMidY = 1.06;
+    // Tall vertical recessed center panel (z: 5.332..5.740, y: 0.24..1.88)
     batch.addBox('wood_teak_brown', 0.030, pH, pW, {
       pos: [dx, pMidY, pMidZ],
       radius: 0.003,
@@ -587,12 +596,12 @@ export function buildFoyerAndCorridor(ctx) {
         grain: 'z',
       });
       batch.addBox('wood_teak_brown', 0.012, pH, 0.022, {
-        pos: [mx, pMidY, 5.175],
+        pos: [mx, pMidY, panelZ0 + 0.011],
         radius: 0.003,
         grain: 'y',
       });
       batch.addBox('wood_teak_brown', 0.012, pH, 0.022, {
-        pos: [mx, pMidY, 5.585],
+        pos: [mx, pMidY, panelZ1 - 0.011],
         radius: 0.003,
         grain: 'y',
       });
@@ -603,8 +612,8 @@ export function buildFoyerAndCorridor(ctx) {
       });
     }
 
-    // Matte Black Smart Keypad Lock + Horizontal Lever Handle (lock stile z=5.110)
-    const lockZ = 5.110;
+    // Matte Black Smart Keypad Lock + Horizontal Lever Handle (lock stile z=5.278)
+    const lockZ = lz0 + 0.142; // 5.278
     const lockY = 1.03;
     batch.addBox('metal_black', 0.024, 0.34, 0.072, {
       pos: [dx + 0.038, lockY, lockZ],
@@ -651,7 +660,7 @@ export function buildFoyerAndCorridor(ctx) {
       rot: [0, 0, Math.PI / 2],
     });
 
-    // 3 Heavy Matte Black Hinges along hinge edge (z = 5.924)
+    // 3 Heavy Matte Black Hinges along hinge edge (z = 6.064)
     for (const hy of [0.30, 1.05, 1.82]) {
       batch.addCylinder('metal_black', 0.0105, 0.0105, 0.105, 12, {
         pos: [dx + 0.033, hy, zMax - 0.036],
@@ -672,18 +681,18 @@ export function buildFoyerAndCorridor(ctx) {
   // ==========================================================
   // 2. FULL-HEIGHT BUILT-IN WARM NATURAL WOOD & BREATHABLE RATTAN
   //    FOYER STATION (Scheme C2, ZERO blue doors!)
-  //    x: 1.46..2.84 (1.38m), z: 4.40..4.74 (0.34m), y: 0..2.58
-  //    Clean vertical split at x = 2.02:
-  //      - Left  56cm (1.46..2.02): Elderly-Friendly Bench Nook
-  //      - Right 82cm (2.02..2.84): Rattan Grocery & Shoe Cabinet
+  //    x: 1.84..3.00 (1.16m), z: 4.36..4.68 (0.32m), y: 0..2.58
+  //    Clean vertical split at x = 2.32:
+  //      - Left  48cm (1.84..2.32): Elderly-Friendly Bench Nook
+  //      - Right 68cm (2.32..3.00): Rattan Grocery & Shoe Cabinet
   // ==========================================================
   {
-    const x0 = 1.46;
-    const x1 = 2.84;
-    const zBack = 4.40;
-    const zFront = 4.74;
-    const depth = zFront - zBack; // 0.34
-    const zMid = (zBack + zFront) * 0.5; // 4.57
+    const x0 = 1.84;
+    const x1 = 3.00;
+    const zBack = 4.36;
+    const zFront = 4.68;
+    const depth = zFront - zBack; // 0.32
+    const zMid = (zBack + zFront) * 0.5; // 4.52
     const totalH = 2.58;
     const panelT = 0.022;
 
@@ -710,21 +719,21 @@ export function buildFoyerAndCorridor(ctx) {
     });
 
     // --- Outer Structural Vertical Cheeks & Center Divider ---
-    // Left cheek (x: 1.46..1.482)
+    // Left cheek (x: 1.84..1.862)
     batch.addBox('wood_golden_teak', panelT, totalH, depth, {
       pos: [x0 + panelT * 0.5, totalH * 0.5, zMid],
       radius: 0.0025,
       grain: 'y',
     });
-    // Center divider cheek (inner bench face at x = 2.005, east face at x = 2.027)
-    const divWestX = 2.005;
-    const divEastX = divWestX + panelT; // 2.027
+    // Center divider cheek (inner bench face at x = 2.31, east face at x = 2.332)
+    const divWestX = 2.31;
+    const divEastX = divWestX + panelT; // 2.332
     batch.addBox('wood_golden_teak', panelT, totalH, depth, {
       pos: [divWestX + panelT * 0.5, totalH * 0.5, zMid],
       radius: 0.0025,
       grain: 'y',
     });
-    // Right cheek (x: 2.818..2.84)
+    // Right cheek (x: 2.978..3.00)
     batch.addBox('wood_golden_teak', panelT, totalH, depth, {
       pos: [x1 - panelT * 0.5, totalH * 0.5, zMid],
       radius: 0.0025,
@@ -737,7 +746,7 @@ export function buildFoyerAndCorridor(ctx) {
       grain: 'x',
     });
 
-    // Concealed Top Ceiling-Cove Edge LED (tucked cleanly at y = 2.588 along z = 4.72)
+    // Concealed Top Ceiling-Cove Edge LED (tucked cleanly at y = 2.588 along z = 4.66)
     batch.addBox('metal_black', x1 - x0 - 0.04, 0.010, 0.018, {
       pos: [(x0 + x1) * 0.5, 2.594, zFront - 0.02],
       radius: 0.001,
@@ -745,12 +754,12 @@ export function buildFoyerAndCorridor(ctx) {
     addLedBar(root, coveLedMat, x1 - x0 - 0.04, 0.007, 0.012, [(x0 + x1) * 0.5, 2.588, zFront - 0.02], 'foyer_cove_led_strip');
 
     // --------------------------------------------------------
-    // 2A. LEFT 56cm (x: 1.46..2.02) — ELDERLY-FRIENDLY BENCH NOOK
+    // 2A. LEFT 48cm (x: 1.84..2.32) — ELDERLY-FRIENDLY BENCH NOOK
     // --------------------------------------------------------
-    const bIn0 = x0 + panelT; // 1.482
-    const bIn1 = divWestX; // 2.005
-    const bW = bIn1 - bIn0; // 0.523
-    const bMidX = (bIn0 + bIn1) * 0.5; // 1.7435
+    const bIn0 = x0 + panelT; // 1.862
+    const bIn1 = divWestX; // 2.31
+    const bW = bIn1 - bIn0; // 0.448
+    const bMidX = (bIn0 + bIn1) * 0.5; // 2.086
 
     // Subtle recessed dark toe-kick (y: 0..0.04, set 6cm back from front)
     batch.addBox('wood_teak_brown', bW, 0.040, depth - 0.06, {
@@ -770,7 +779,7 @@ export function buildFoyerAndCorridor(ctx) {
       radius: 0.001,
       grain: 'x',
     });
-    // Flush golden-teak bench drawer front (y: 0.056..0.346, facing south z = 4.728)
+    // Flush golden-teak bench drawer front (y: 0.056..0.346, facing south z = 4.668)
     batch.addBox('wood_golden_teak', bW - 0.008, 0.290, 0.020, {
       pos: [bMidX, 0.201, zFront - 0.012],
       radius: 0.004,
@@ -802,7 +811,7 @@ export function buildFoyerAndCorridor(ctx) {
       });
     }
 
-    // Vertical Slatted Golden-Teak Backrest Wall (y: 0.45..2.02, z = 4.415)
+    // Vertical Slatted Golden-Teak Backrest Wall (y: 0.45..2.02, z = 4.375)
     const nookTopY = 2.02;
     const slatH = nookTopY - 0.45; // 1.57
     const slatMidY = (0.45 + nookTopY) * 0.5;
@@ -812,25 +821,25 @@ export function buildFoyerAndCorridor(ctx) {
       radius: 0.001,
       grain: 'y',
     });
-    // 14 crisp vertical golden-teak slats (16mm wide × 18mm deep)
-    const slatCount = 14;
+    // 12 crisp vertical golden-teak slats (16mm wide × 18mm deep)
+    const slatCount = 12;
     const slatW = 0.016;
     const slatPitch = (bW - slatW - 0.016) / (slatCount - 1);
     for (let i = 0; i < slatCount; i++) {
       const sx = bIn0 + 0.008 + slatW * 0.5 + i * slatPitch;
       batch.addBox('wood_golden_teak', slatW, slatH, 0.018, {
-        pos: [sx, slatMidY, 4.420],
+        pos: [sx, slatMidY, zBack + 0.020],
         radius: 0.002,
         grain: 'y',
       });
     }
 
     // Sturdy Vertical Solid-Teak Elderly Grab Handle (起身借力扶手)
-    // Mounted vertically on right divider cheek (x = 2.005, z = 4.65, y: 0.72..1.32)
-    // Bar offset cleanly 38mm west so elderly fingers wrap comfortably around the grip!
-    const grabMountX = divWestX; // 2.005
-    const grabBarX = grabMountX - 0.042; // 1.963
-    const grabZ = 4.65;
+    // Mounted vertically on right divider cheek (x = 2.31, z = 4.61, y: 0.72..1.32)
+    // Bar offset cleanly 42mm west so elderly fingers wrap comfortably around the grip!
+    const grabMountX = divWestX; // 2.31
+    const grabBarX = grabMountX - 0.042; // 2.268
+    const grabZ = 4.61;
     const grabY0 = 0.72;
     const grabY1 = 1.32;
     batch.addCylinder('wood_golden_teak', 0.017, 0.017, grabY1 - grabY0, 18, {
@@ -847,7 +856,7 @@ export function buildFoyerAndCorridor(ctx) {
     });
     // 2 Brushed-Brass Standoff Brackets + Wall Escutcheon Rosettes
     for (const by of [grabY0 + 0.085, grabY1 - 0.085]) {
-      // Wall flange rosette flush on divider cheek (x = 2.005)
+      // Wall flange rosette flush on divider cheek (x = 2.31)
       batch.addCylinder('metal_brass', 0.021, 0.022, 0.010, 16, {
         pos: [grabMountX - 0.005, by, grabZ],
         rot: [0, 0, Math.PI / 2],
@@ -863,22 +872,23 @@ export function buildFoyerAndCorridor(ctx) {
       });
     }
 
-    // Upper Warm-Wood Coat Peg Rail (y = 1.80, z = 4.435) with 4 turned pegs
+    // Upper Warm-Wood Coat Peg Rail (y = 1.80, z = 4.395) with 4 turned pegs
     const railY = 1.80;
+    const railZ = zBack + 0.035;
     batch.addBox('wood_golden_teak', bW - 0.024, 0.056, 0.018, {
-      pos: [bMidX, railY, 4.435],
+      pos: [bMidX, railY, railZ],
       radius: 0.004,
       grain: 'x',
     });
-    const pegXs = [bIn0 + 0.088, bIn0 + 0.205, bIn0 + 0.322, bIn0 + 0.438];
+    const pegXs = [bIn0 + 0.064, bIn0 + 0.176, bIn0 + 0.288, bIn0 + 0.386];
     for (const px of pegXs) {
       // Turned tapered wooden peg projecting south (+z)
       batch.addCylinder('wood_golden_teak', 0.010, 0.0125, 0.064, 14, {
-        pos: [px, railY, 4.468],
+        pos: [px, railY, zBack + 0.068],
         rot: [Math.PI / 2, 0, 0],
       });
       batch.addSphere('wood_golden_teak', 0.011, 12, 10, {
-        pos: [px, railY, 4.500],
+        pos: [px, railY, zBack + 0.100],
       });
     }
 
@@ -887,7 +897,7 @@ export function buildFoyerAndCorridor(ctx) {
     {
       const jx = pegXs[0];
       const jy = railY;
-      const jz = 4.482;
+      const jz = zBack + 0.082;
       // Collar loop resting directly over peg 1
       root.add(
         makeTubeMesh(
@@ -907,15 +917,15 @@ export function buildFoyerAndCorridor(ctx) {
         )
       );
       // Draped narrow folded jacket body panels (hanging cleanly y: 1.18..1.77)
-      batch.addBox('fabric_linen_oat', 0.095, 0.56, 0.036, {
-        pos: [jx + 0.004, 1.47, 4.478],
+      batch.addBox('fabric_linen_oat', 0.088, 0.56, 0.036, {
+        pos: [jx + 0.004, 1.47, zBack + 0.078],
         rot: [0.03, 0.08, 0.02],
         radius: 0.016,
         grain: 'y',
       });
       // Outer soft lapel/fold pleat
-      batch.addBox('fabric_linen_oat', 0.068, 0.50, 0.028, {
-        pos: [jx + 0.024, 1.45, 4.502],
+      batch.addBox('fabric_linen_oat', 0.062, 0.50, 0.028, {
+        pos: [jx + 0.020, 1.45, zBack + 0.102],
         rot: [0.04, 0.22, -0.02],
         radius: 0.013,
         grain: 'y',
@@ -926,12 +936,12 @@ export function buildFoyerAndCorridor(ctx) {
           ctx,
           'fabric_linen_oat',
           [
-            [jx - 0.026, 1.72, 4.482],
-            [jx - 0.038, 1.54, 4.496],
-            [jx - 0.032, 1.36, 4.504],
-            [jx - 0.024, 1.24, 4.494],
+            [jx - 0.022, 1.72, zBack + 0.082],
+            [jx - 0.032, 1.54, zBack + 0.096],
+            [jx - 0.028, 1.36, zBack + 0.104],
+            [jx - 0.020, 1.24, zBack + 0.094],
           ],
-          0.024,
+          0.022,
           16,
           10,
           { name: 'foyer_linen_jacket_sleeve' }
@@ -940,7 +950,7 @@ export function buildFoyerAndCorridor(ctx) {
       // Subtle small horn button detail along placket
       for (const by of [1.56, 1.44, 1.32]) {
         batch.addCylinder('wood_teak_brown', 0.006, 0.006, 0.005, 10, {
-          pos: [jx + 0.028, by, 4.516],
+          pos: [jx + 0.024, by, zBack + 0.116],
           rot: [Math.PI / 2, 0, 0],
         });
       }
@@ -949,7 +959,7 @@ export function buildFoyerAndCorridor(ctx) {
     // 2) Peg 2: Natural cream canvas grocery tote bag with 2 looped straps
     {
       const tx = pegXs[1];
-      const tz = 4.480;
+      const tz = zBack + 0.080;
       // Front & rear looped canvas straps draping over peg 2
       for (const dz of [-0.012, 0.012]) {
         root.add(
@@ -957,11 +967,11 @@ export function buildFoyerAndCorridor(ctx) {
             ctx,
             'fabric_linen_oat',
             [
-              [tx - 0.042, 1.55, tz + dz],
-              [tx - 0.024, 1.71, tz + dz * 0.7],
+              [tx - 0.038, 1.55, tz + dz],
+              [tx - 0.022, 1.71, tz + dz * 0.7],
               [tx, 1.816, tz + dz * 0.5],
-              [tx + 0.024, 1.71, tz + dz * 0.7],
-              [tx + 0.042, 1.55, tz + dz],
+              [tx + 0.022, 1.71, tz + dz * 0.7],
+              [tx + 0.038, 1.55, tz + dz],
             ],
             0.0065,
             18,
@@ -971,15 +981,15 @@ export function buildFoyerAndCorridor(ctx) {
         );
       }
       // Gently puffed hanging canvas tote pouch (y: 1.26..1.57)
-      batch.addBox('fabric_linen_oat', 0.140, 0.300, 0.042, {
+      batch.addBox('fabric_linen_oat', 0.120, 0.300, 0.042, {
         pos: [tx + 0.002, 1.415, tz + 0.008],
         rot: [0.02, -0.06, 0.015],
         radius: 0.016,
         grain: 'y',
       });
       // Soft folded side gusset highlight
-      batch.addBox('fabric_linen_oat', 0.024, 0.270, 0.052, {
-        pos: [tx + 0.064, 1.41, tz + 0.006],
+      batch.addBox('fabric_linen_oat', 0.022, 0.270, 0.052, {
+        pos: [tx + 0.054, 1.41, tz + 0.006],
         rot: [0, 0.12, 0.02],
         radius: 0.010,
       });
@@ -988,7 +998,7 @@ export function buildFoyerAndCorridor(ctx) {
     // 3) Peg 3: Slim folded umbrella with curved wood J-handle
     {
       const ux = pegXs[2];
-      const uz = 4.482;
+      const uz = zBack + 0.082;
       // Curved turned dark-wood J-handle hooking smoothly over peg 3
       root.add(
         makeTubeMesh(
@@ -1041,7 +1051,7 @@ export function buildFoyerAndCorridor(ctx) {
       pos: [bMidX, upMidY + 0.011, zBack + (depth - 0.036) * 0.5],
       radius: 0.002,
     });
-    // Twin flush golden-teak doors (facing south z = 4.730)
+    // Twin flush golden-teak doors (facing south z = 4.670)
     const upDoorGap = 0.004;
     const upDoorW = (bW - upDoorGap - 0.008) * 0.5;
     for (let i = 0; i < 2; i++) {
@@ -1061,18 +1071,18 @@ export function buildFoyerAndCorridor(ctx) {
 
     // Concealed Warm Shadow-Slot LED Strip tucked under y = 2.012 washing slatted wall & coats
     batch.addBox('metal_black', bW - 0.03, 0.008, 0.016, {
-      pos: [bMidX, 2.016, 4.465],
+      pos: [bMidX, 2.016, zBack + 0.065],
       radius: 0.001,
     });
-    addLedBar(root, benchLedMat, bW - 0.04, 0.006, 0.010, [bMidX, 2.012, 4.465], 'foyer_bench_led_strip');
+    addLedBar(root, benchLedMat, bW - 0.04, 0.006, 0.010, [bMidX, 2.012, zBack + 0.065], 'foyer_bench_led_strip');
 
     // --------------------------------------------------------
-    // 2B. RIGHT 82cm (x: 2.02..2.84) — RATTAN GROCERY & SHOE CABINET
+    // 2B. RIGHT 68cm (x: 2.32..3.00) — RATTAN GROCERY & SHOE CABINET
     // --------------------------------------------------------
-    const cIn0 = divEastX; // 2.027
-    const cIn1 = x1 - panelT; // 2.818
-    const cW = cIn1 - cIn0; // 0.791
-    const cMidX = (cIn0 + cIn1) * 0.5; // 2.4225
+    const cIn0 = divEastX; // 2.332
+    const cIn1 = x1 - panelT; // 2.978
+    const cW = cIn1 - cIn0; // 0.646
+    const cMidX = (cIn0 + cIn1) * 0.5; // 2.655
 
     // Bottom 18cm Floating Shoe Recess (y: 0..0.18)
     // Recessed dark back plinth for grounding shadow depth
@@ -1082,23 +1092,23 @@ export function buildFoyerAndCorridor(ctx) {
     });
     // Concealed warm sensor toe-kick LED strip under y = 0.174
     batch.addBox('metal_black', cW - 0.04, 0.008, 0.018, {
-      pos: [cMidX, 0.177, 4.635],
+      pos: [cMidX, 0.177, zFront - 0.105],
       radius: 0.001,
     });
-    addLedBar(root, kickLedMat, cW - 0.06, 0.006, 0.012, [cMidX, 0.174, 4.635], 'foyer_kick_led_strip');
+    addLedBar(root, kickLedMat, cW - 0.06, 0.006, 0.012, [cMidX, 0.174, zFront - 0.105], 'foyer_kick_led_strip');
 
     // 2 neat pairs of Japanese oat-linen slippers in bottom recess
-    addSlipper(batch, 2.115, 4.585, 0.05);
-    addSlipper(batch, 2.225, 4.580, -0.04);
-    addSlipper(batch, 2.365, 4.595, 0.03);
-    addSlipper(batch, 2.475, 4.585, -0.05);
+    addSlipper(batch, cIn0 + 0.072, zBack + 0.175, 0.05);
+    addSlipper(batch, cIn0 + 0.172, zBack + 0.170, -0.04);
+    addSlipper(batch, cIn0 + 0.284, zBack + 0.182, 0.03);
+    addSlipper(batch, cIn0 + 0.384, zBack + 0.175, -0.05);
 
-    // 1 woven rattan storage basket neatly tucked under right side (x=2.69, z=4.56)
+    // 1 woven rattan storage basket neatly tucked under right side
     {
-      const rbx = 2.69;
-      const rbz = 4.56;
-      const rbW = 0.21;
-      const rbD = 0.23;
+      const rbx = cIn1 - 0.108; // 2.870
+      const rbz = zBack + 0.155; // 4.515
+      const rbW = 0.175;
+      const rbD = 0.21;
       const rbH = 0.14;
       batch.addBox('rattan_weave', rbW, rbH, rbD, {
         pos: [rbx, rbH * 0.5, rbz],
@@ -1177,16 +1187,16 @@ export function buildFoyerAndCorridor(ctx) {
     });
     // Concealed warm shadow-slot LED strip tucked under y = 1.472
     batch.addBox('metal_black', cW - 0.04, 0.008, 0.018, {
-      pos: [cMidX, 1.476, 4.655],
+      pos: [cMidX, 1.476, zFront - 0.085],
       radius: 0.001,
     });
-    addLedBar(root, counterLedMat, cW - 0.06, 0.006, 0.012, [cMidX, 1.472, 4.655], 'foyer_counter_led_strip');
+    addLedBar(root, counterLedMat, cW - 0.06, 0.006, 0.012, [cMidX, 1.472, zFront - 0.085], 'foyer_counter_led_strip');
 
-    // --- Countertop Prop A: Kraft-Paper Grocery Bag w/ Leafy Greens & 2 Bright Oranges at (2.56, 0.90, 4.58) ---
+    // --- Countertop Prop A: Kraft-Paper Grocery Bag w/ Leafy Greens & 2 Bright Oranges at (2.803, 0.90, 4.530) ---
     {
-      const gx = 2.56;
+      const gx = cIn1 - 0.175; // 2.803
       const gy = nicheY0; // 0.90
-      const gz = 4.58;
+      const gz = zMid + 0.010; // 4.530
       const bw = 0.165;
       const bd = 0.120;
       const bh = 0.235;
@@ -1292,11 +1302,11 @@ export function buildFoyerAndCorridor(ctx) {
       });
     }
 
-    // --- Countertop Prop B: Turned Dark-Wood Key & Eyeglasses Catchall Tray at (2.20, 0.90, 4.59) ---
+    // --- Countertop Prop B: Turned Dark-Wood Key & Eyeglasses Catchall Tray at (2.507, 0.90, 4.540) ---
     {
-      const kx = 2.20;
+      const kx = cIn0 + 0.175; // 2.507
       const ky = nicheY0; // 0.90
-      const kz = 4.59;
+      const kz = zMid + 0.020; // 4.540
       // Sculpted oval turned dark-wood valet tray
       const trayMesh = makeLatheMesh(
         ctx,
@@ -1409,27 +1419,27 @@ export function buildFoyerAndCorridor(ctx) {
 
   // ==========================================================
   // 3. KITCHEN NORTH WALL WOODEN-GRID GLASS SLIDING DOOR (PRESERVED!)
-  //    x: 2.00..2.92, z: 5.98..6.08, y: 0..2.12
+  //    x: 2.53..3.77, z: 6.15..6.26, y: 0..2.12
   // ==========================================================
   {
-    const kx0 = 2.00;
-    const kx1 = 2.92;
-    const kW = kx1 - kx0; // 0.92
-    const kMidX = (kx0 + kx1) * 0.5; // 2.46
-    const kzMid = 6.03;
+    const kx0 = 2.53;
+    const kx1 = 3.77;
+    const kW = kx1 - kx0; // 1.24
+    const kMidX = (kx0 + kx1) * 0.5; // 3.15
+    const kzMid = 6.205;
     const kH = 2.12;
 
-    batch.addBox('wood_golden_teak', 0.032, kH, 0.104, {
+    batch.addBox('wood_golden_teak', 0.032, kH, 0.110, {
       pos: [kx0 + 0.016, kH * 0.5, kzMid],
       radius: 0.003,
       grain: 'y',
     });
-    batch.addBox('wood_golden_teak', 0.032, kH, 0.104, {
+    batch.addBox('wood_golden_teak', 0.032, kH, 0.110, {
       pos: [kx1 - 0.016, kH * 0.5, kzMid],
       radius: 0.003,
       grain: 'y',
     });
-    batch.addBox('wood_golden_teak', kW + 0.04, 0.034, 0.112, {
+    batch.addBox('wood_golden_teak', kW + 0.04, 0.034, 0.118, {
       pos: [kMidX, kH - 0.017, kzMid],
       radius: 0.003,
       grain: 'x',
@@ -1445,7 +1455,7 @@ export function buildFoyerAndCorridor(ctx) {
       grain: 'x',
     });
     batch.addBox('wood_golden_teak', kW + 0.04, 0.068, 0.018, {
-      pos: [kMidX, kH - 0.044, 5.978],
+      pos: [kMidX, kH - 0.044, 6.148],
       radius: 0.003,
       grain: 'x',
     });
@@ -1545,44 +1555,44 @@ export function buildFoyerAndCorridor(ctx) {
       }
     };
 
-    buildShojiPanel(2.41, 0.48, 6.050, 'kitchen_door_east');
-    buildShojiPanel(2.23, 0.48, 6.012, 'kitchen_door_west');
+    buildShojiPanel(3.12, 0.62, 6.224, 'kitchen_door_east');
+    buildShojiPanel(2.56, 0.62, 6.186, 'kitchen_door_west');
   }
 
   // ==========================================================
   // 4. CORRIDOR GALLERY END-WALL VISTA (Scheme C2!)
-  //    x = 6.02, z: 5.64..6.38, facing West toward Foyer
+  //    x = 6.66, z: 6.15..7.05, facing West toward Foyer
   // ==========================================================
   {
     const wallH = 2.65;
-    const ewZ0 = 5.64;
-    const ewZ1 = 6.38;
-    const ewMidZ = (ewZ0 + ewZ1) * 0.5; // 6.01
-    const ewW = ewZ1 - ewZ0; // 0.74
+    const ewZ0 = 6.15;
+    const ewZ1 = 7.05;
+    const ewMidZ = (ewZ0 + ewZ1) * 0.5; // 6.60
+    const ewW = ewZ1 - ewZ0; // 0.90
 
-    // Freestanding West End-Wall structural core (x: 6.02..6.13, z: 5.64..6.38)
+    // Freestanding West End-Wall structural core (x: 6.66..6.77, z: 6.15..7.05)
     batch.addBox('wall_paint', 0.11, wallH, ewW, {
-      pos: [6.075, wallH * 0.5, ewMidZ],
+      pos: [6.715, wallH * 0.5, ewMidZ],
       radius: 0.003,
       grain: 'y',
     });
 
     // Crisp low teak skirting baseboard along bottom of end-wall panel (y: 0..0.08)
     batch.addBox('wood_golden_teak', 0.014, 0.080, ewW, {
-      pos: [6.013, 0.040, ewMidZ],
+      pos: [6.653, 0.040, ewMidZ],
       radius: 0.002,
       grain: 'z',
     });
 
     // Full-Height Golden-Teak Architectural Perimeter Wall Frame
-    // (32mm x 22mm border outlining warm off-white panel z: 5.65..6.37, y: 0.08..2.58)
-    const pfZ0 = 5.65;
-    const pfZ1 = 6.37;
+    // (32mm x 22mm border outlining warm off-white panel z: 6.16..7.04, y: 0.08..2.58)
+    const pfZ0 = 6.16;
+    const pfZ1 = 7.04;
     const pfY0 = 0.08;
     const pfY1 = 2.58;
     const pfW = 0.032;
     const pfD = 0.022;
-    const pfX = 6.02 - pfD * 0.5; // 6.009 (flush against x=6.02 west wall face)
+    const pfX = 6.66 - pfD * 0.5; // 6.649 (flush against x=6.66 west wall face)
 
     // Left (north) & Right (south) vertical frame stiles
     batch.addBox('wood_golden_teak', pfD, pfY1 - pfY0, pfW, {
@@ -1608,13 +1618,13 @@ export function buildFoyerAndCorridor(ctx) {
     });
 
     // ONE Refined Vertical Japandi-Nordic Abstract Canvas
-    // w = 0.50m, h = 0.68m, center at (x = 6.005, y = 1.72, z = 6.01)
+    // w = 0.54m, h = 0.72m, center at (x = 6.645, y = 1.72, z = 6.60)
     {
-      const artW = 0.50;
-      const artH = 0.68;
-      const artX = 6.005;
+      const artW = 0.54;
+      const artH = 0.72;
+      const artX = 6.645;
       const artY = 1.72;
-      const artZ = 6.01;
+      const artZ = 6.60;
       const bdr = 0.018;
       const frameD = 0.026;
 
@@ -1667,16 +1677,16 @@ export function buildFoyerAndCorridor(ctx) {
     }
 
     // Slim Floating Warm-Oak Wall-Mounted Console Shelf
-    // x: 5.80..6.015 (only 21.5cm deep!), z: 5.72..6.30, y: 0.84..0.94
+    // x: 6.44..6.655 (only 21.5cm deep!), z: 6.26..6.94, y: 0.84..0.94
     {
-      const sx0 = 5.80;
-      const sx1 = 6.015;
+      const sx0 = 6.44;
+      const sx1 = 6.655;
       const sD = sx1 - sx0; // 0.215
       const sMidX = (sx0 + sx1) * 0.5;
-      const sz0 = 5.72;
-      const sz1 = 6.30;
-      const sW = sz1 - sz0; // 0.58
-      const sMidZ = (sz0 + sz1) * 0.5; // 6.01
+      const sz0 = 6.26;
+      const sz1 = 6.94;
+      const sW = sz1 - sz0; // 0.68
+      const sMidZ = (sz0 + sz1) * 0.5; // 6.60
       const sy0 = 0.84;
       const sy1 = 0.94;
       const sH = sy1 - sy0; // 0.10
@@ -1716,9 +1726,9 @@ export function buildFoyerAndCorridor(ctx) {
       // Shelf Curated Props (resting at y = 0.94):
       const shelfTopY = sy1;
 
-      // 1) Turned stoneware vase + delicate dried twigs (north side, z = 5.83)
-      const vx = 5.91;
-      const vz = 5.83;
+      // 1) Turned stoneware vase + delicate dried twigs (north side, z = 6.40)
+      const vx = 6.55;
+      const vz = 6.40;
       root.add(
         makeLatheMesh(
           ctx,
@@ -1755,7 +1765,7 @@ export function buildFoyerAndCorridor(ctx) {
         });
       });
 
-      // 2) Tiny turned wooden catchall dish (center, z = 5.98)
+      // 2) Tiny turned wooden catchall dish (center, z = 6.58)
       root.add(
         makeLatheMesh(
           ctx,
@@ -1770,13 +1780,13 @@ export function buildFoyerAndCorridor(ctx) {
             [0.001, 0.006],
           ],
           22,
-          { pos: [5.90, shelfTopY, 5.98], name: 'corridor_catchall_dish' }
+          { pos: [6.54, shelfTopY, 6.58], name: 'corridor_catchall_dish' }
         )
       );
 
-      // 3) Standing oak-framed family photo (south side, z = 6.18, facing West with slight natural angle!)
+      // 3) Standing oak-framed family photo (south side, z = 6.79, facing West with slight natural angle!)
       const photoGroup = new THREE.Group();
-      photoGroup.position.set(5.915, shelfTopY, 6.175);
+      photoGroup.position.set(6.555, shelfTopY, 6.79);
       photoGroup.rotation.set(0, 0.18, -0.17); // tilted slightly back toward East wall & angled gently toward corridor
       photoGroup.name = 'corridor_family_photo';
       root.add(photoGroup);
@@ -1828,60 +1838,60 @@ export function buildFoyerAndCorridor(ctx) {
       night: 1.75,
     });
     batch.addBox('metal_black', 0.024, 0.012, 0.44, {
-      pos: [5.94, 2.716, 6.01],
+      pos: [6.58, 2.716, 6.60],
       radius: 0.001,
     });
-    addLedBar(root, picWashMat, 0.012, 0.006, 0.40, [5.94, 2.711, 6.01], 'corridor_gallery_wash_slot');
+    addLedBar(root, picWashMat, 0.012, 0.006, 0.40, [6.58, 2.711, 6.60], 'corridor_gallery_wash_slot');
 
     // ==========================================================
     // 5. OPEN NORTH-FACING DRY VANITY ALCOVE (PRESERVED!)
-    //    x: 6.14..7.42, z: 5.74..6.32
+    //    x: 6.78..8.22, z: 6.22..6.92
     // ==========================================================
-    batch.addBox('wall_paint', 1.38, wallH, 0.036, {
-      pos: [6.80, wallH * 0.5, 6.342],
+    batch.addBox('wall_paint', 1.50, wallH, 0.036, {
+      pos: [7.52, wallH * 0.5, 6.938],
       radius: 0.003,
       grain: 'x',
     });
-    batch.addBox('wall_paint', 0.032, wallH, 0.62, {
-      pos: [7.466, wallH * 0.5, 6.05],
+    batch.addBox('wall_paint', 0.032, wallH, 0.72, {
+      pos: [8.254, wallH * 0.5, 6.58],
       radius: 0.003,
       grain: 'z',
     });
 
     // Deep lake-blue handmade tile cladding (tile_lake_blue)
-    batch.addBox('tile_lake_blue', 1.33, wallH, 0.018, {
-      pos: [6.785, wallH * 0.5, 6.320],
+    batch.addBox('tile_lake_blue', 1.47, wallH, 0.018, {
+      pos: [7.505, wallH * 0.5, 6.911],
       radius: 0.002,
       grain: 'x',
       uvScale: 1.25,
     });
-    batch.addBox('tile_lake_blue', 0.018, wallH, 0.58, {
-      pos: [7.442, wallH * 0.5, 6.03],
+    batch.addBox('tile_lake_blue', 0.018, wallH, 0.70, {
+      pos: [8.229, wallH * 0.5, 6.57],
       radius: 0.002,
       grain: 'z',
       uvScale: 1.25,
     });
-    batch.addBox('tile_lake_blue', 0.014, wallH, 0.58, {
-      pos: [6.136, wallH * 0.5, 6.03],
+    batch.addBox('tile_lake_blue', 0.014, wallH, 0.70, {
+      pos: [6.777, wallH * 0.5, 6.57],
       radius: 0.002,
       grain: 'z',
       uvScale: 1.25,
     });
     batch.addBox('wood_golden_teak', 0.052, wallH, 0.018, {
-      pos: [7.458, wallH * 0.5, 5.740],
+      pos: [8.244, wallH * 0.5, 6.220],
       radius: 0.003,
       grain: 'y',
     });
 
     // Floating wood_golden_teak double-drawer vanity cabinet
-    const vx0 = 6.16;
-    const vx1 = 7.40;
-    const vW = vx1 - vx0; // 1.24
-    const vMidX = (vx0 + vx1) * 0.5; // 6.78
-    const vz0 = 5.76;
-    const vz1 = 6.30;
-    const vD = vz1 - vz0; // 0.54
-    const vMidZ = (vz0 + vz1) * 0.5; // 6.03
+    const vx0 = 6.80;
+    const vx1 = 8.20;
+    const vW = vx1 - vx0; // 1.40
+    const vMidX = (vx0 + vx1) * 0.5; // 7.50
+    const vz0 = 6.34;
+    const vz1 = 6.90;
+    const vD = vz1 - vz0; // 0.56
+    const vMidZ = (vz0 + vz1) * 0.5; // 6.62
     const vy0 = 0.52;
     const vy1 = 0.76;
     const vH = vy1 - vy0; // 0.24
@@ -1901,7 +1911,7 @@ export function buildFoyerAndCorridor(ctx) {
       pos: [vMidX, 0.632, vz0 + 0.022],
       radius: 0.002,
     });
-    const drW = (vW - 0.022) * 0.5; // 0.609
+    const drW = (vW - 0.022) * 0.5; // 0.689
     batch.addBox('wood_golden_teak', drW, 0.204, 0.022, {
       pos: [vx0 + 0.006 + drW * 0.5, 0.632, vz0 + 0.011],
       radius: 0.004,
@@ -1914,155 +1924,155 @@ export function buildFoyerAndCorridor(ctx) {
     });
     // Brushed chrome P-trap siphon tucked underneath
     batch.addCylinder('metal_chrome', 0.018, 0.018, 0.14, 14, {
-      pos: [vMidX, 0.455, 6.08],
+      pos: [vMidX, 0.455, 6.67],
     });
     batch.addCylinder('metal_chrome', 0.020, 0.020, 0.06, 14, {
-      pos: [vMidX, 0.390, 6.10],
+      pos: [vMidX, 0.390, 6.69],
     });
     batch.addCylinder('metal_chrome', 0.017, 0.017, 0.21, 14, {
-      pos: [vMidX, 0.425, 6.19],
+      pos: [vMidX, 0.425, 6.79],
       rot: [Math.PI / 2, 0, 0],
     });
     batch.addCylinder('metal_chrome', 0.032, 0.032, 0.012, 16, {
-      pos: [vMidX, 0.425, 6.305],
+      pos: [vMidX, 0.425, 6.898],
       rot: [Math.PI / 2, 0, 0],
     });
 
     // Cantilevered Misty Blue-Gray Stone Block Washbasin (stone_misty_gray, y: 0.76..0.90)
-    const sx0 = 6.15;
-    const sx1 = 7.41;
-    const sz0 = 5.75;
-    const sz1 = 6.31;
-    const stoneMidX = (sx0 + sx1) * 0.5; // 6.78
-    const stoneMidZ = (sz0 + sz1) * 0.5; // 6.03
+    const sx0 = 6.79;
+    const sx1 = 8.21;
+    const sz0 = 6.33;
+    const sz1 = 6.902;
+    const stoneMidX = (sx0 + sx1) * 0.5; // 7.50
+    const stoneMidZ = (sz0 + sz1) * 0.5; // 6.616
     batch.addBox('stone_misty_gray', sx1 - sx0, 0.030, sz1 - sz0, {
       pos: [stoneMidX, 0.775, stoneMidZ],
       radius: 0.005,
       grain: 'x',
     });
     batch.addBox('stone_misty_gray', sx1 - sx0, 0.110, 0.090, {
-      pos: [stoneMidX, 0.845, 5.795],
+      pos: [stoneMidX, 0.845, sz0 + 0.045],
       radius: 0.005,
       grain: 'x',
     });
     batch.addBox('stone_misty_gray', sx1 - sx0, 0.110, 0.130, {
-      pos: [stoneMidX, 0.845, 6.245],
+      pos: [stoneMidX, 0.845, sz1 - 0.065],
       radius: 0.005,
       grain: 'x',
     });
-    batch.addBox('stone_misty_gray', 0.320, 0.110, 0.340, {
-      pos: [6.310, 0.845, 6.010],
+    batch.addBox('stone_misty_gray', 0.380, 0.110, 0.352, {
+      pos: [sx0 + 0.190, 0.845, 6.596],
       radius: 0.005,
       grain: 'x',
     });
-    batch.addBox('stone_misty_gray', 0.320, 0.110, 0.340, {
-      pos: [7.250, 0.845, 6.010],
+    batch.addBox('stone_misty_gray', 0.380, 0.110, 0.352, {
+      pos: [sx1 - 0.190, 0.845, 6.596],
       radius: 0.005,
       grain: 'x',
     });
     batch.addBox('stone_misty_gray', sx1 - sx0, 0.090, 0.022, {
-      pos: [stoneMidX, 0.945, 6.299],
+      pos: [stoneMidX, 0.945, sz1 - 0.011],
       radius: 0.004,
       grain: 'x',
     });
     batch.addCylinder('metal_terracotta', 0.026, 0.026, 0.008, 18, {
-      pos: [stoneMidX, 0.794, 6.01],
+      pos: [stoneMidX, 0.794, 6.596],
     });
     batch.addCylinder('metal_black', 0.016, 0.016, 0.009, 14, {
-      pos: [stoneMidX, 0.794, 6.01],
+      pos: [stoneMidX, 0.794, 6.596],
     });
 
     // Matte Terracotta Wall-Mounted Faucet projecting North (-z)
     const fY = 1.045;
     batch.addCylinder('metal_terracotta', 0.027, 0.027, 0.016, 20, {
-      pos: [stoneMidX, fY, 6.304],
+      pos: [stoneMidX, fY, 6.896],
       rot: [Math.PI / 2, 0, 0],
     });
     batch.addCylinder('metal_terracotta', 0.0115, 0.0115, 0.23, 18, {
-      pos: [stoneMidX, fY, 6.185],
+      pos: [stoneMidX, fY, 6.777],
       rot: [Math.PI / 2, 0, 0],
     });
     batch.addSphere('metal_terracotta', 0.012, 12, 10, {
-      pos: [stoneMidX, fY, 6.070],
+      pos: [stoneMidX, fY, 6.662],
     });
     batch.addCylinder('metal_terracotta', 0.0105, 0.0105, 0.036, 16, {
-      pos: [stoneMidX, fY - 0.018, 6.070],
+      pos: [stoneMidX, fY - 0.018, 6.662],
     });
     batch.addCylinder('metal_terracotta', 0.024, 0.024, 0.016, 18, {
-      pos: [stoneMidX + 0.125, fY, 6.304],
+      pos: [stoneMidX + 0.125, fY, 6.896],
       rot: [Math.PI / 2, 0, 0],
     });
     batch.addCylinder('metal_terracotta', 0.012, 0.012, 0.044, 14, {
-      pos: [stoneMidX + 0.125, fY, 6.276],
+      pos: [stoneMidX + 0.125, fY, 6.868],
       rot: [Math.PI / 2, 0, 0],
     });
     batch.addBox('metal_terracotta', 0.011, 0.068, 0.011, {
-      pos: [stoneMidX + 0.125, fY + 0.032, 6.256],
+      pos: [stoneMidX + 0.125, fY + 0.032, 6.848],
       radius: 0.004,
       grain: 'y',
     });
 
     // Soap dispenser, tumbler, toothbrushes & folded linen hand towel
     batch.addBox('ceramic_white', 0.135, 0.014, 0.095, {
-      pos: [6.33, 0.907, 5.99],
+      pos: [6.99, 0.907, 6.58],
       radius: 0.005,
       grain: 'x',
     });
     batch.addCylinder('ceramic_amber', 0.030, 0.032, 0.105, 20, {
-      pos: [6.33, 0.966, 5.99],
+      pos: [6.99, 0.966, 6.58],
     });
     batch.addCylinder('ceramic_amber', 0.014, 0.028, 0.024, 18, {
-      pos: [6.33, 1.030, 5.99],
+      pos: [6.99, 1.030, 6.58],
     });
     batch.addCylinder('metal_black', 0.011, 0.012, 0.024, 14, {
-      pos: [6.33, 1.052, 5.99],
+      pos: [6.99, 1.052, 6.58],
     });
     batch.addBox('metal_black', 0.010, 0.008, 0.034, {
-      pos: [6.33, 1.064, 5.975],
+      pos: [6.99, 1.064, 6.565],
       radius: 0.002,
     });
     batch.addCylinder('ceramic_white', 0.026, 0.024, 0.088, 18, {
-      pos: [6.245, 0.944, 6.105],
+      pos: [6.90, 0.944, 6.69],
     });
     batch.addCylinder('wood_birch_light', 0.004, 0.0035, 0.145, 10, {
-      pos: [6.238, 1.005, 6.10],
+      pos: [6.893, 1.005, 6.685],
       rot: [0.14, 0, -0.18],
     });
     batch.addCylinder('wood_birch_light', 0.004, 0.0035, 0.135, 10, {
-      pos: [6.254, 1.000, 6.112],
+      pos: [6.909, 1.000, 6.697],
       rot: [-0.10, 0, 0.16],
     });
     batch.addBox('fabric_linen_oat', 0.19, 0.024, 0.16, {
-      pos: [7.245, 0.912, 5.985],
+      pos: [8.02, 0.912, 6.58],
       rot: [0, 0.08, 0],
       radius: 0.010,
       grain: 'x',
     });
     batch.addBox('fabric_linen_oat', 0.18, 0.022, 0.15, {
-      pos: [7.245, 0.935, 5.982],
+      pos: [8.02, 0.935, 6.577],
       rot: [0, 0.04, 0],
       radius: 0.010,
       grain: 'x',
     });
     batch.addCylinder('metal_terracotta', 0.016, 0.018, 0.040, 14, {
-      pos: [7.415, 1.12, 5.90],
+      pos: [8.191, 1.12, 6.46],
       rot: [0, 0, Math.PI / 2],
     });
     batch.addCylinder('metal_terracotta', 0.022, 0.022, 0.012, 16, {
-      pos: [7.392, 1.12, 5.90],
+      pos: [8.214, 1.12, 6.46],
       rot: [0, 0, Math.PI / 2],
     });
 
-    // Floating Backlit Teak-Framed Mirror (x: 6.26..7.30, y: 1.12..2.02, z: 6.29)
-    const mx0 = 6.26;
-    const mx1 = 7.30;
-    const mW = mx1 - mx0; // 1.04
+    // Floating Backlit Teak-Framed Mirror (x: 6.92..8.08, y: 1.12..2.02, z: 6.88)
+    const mx0 = 6.92;
+    const mx1 = 8.08;
+    const mW = mx1 - mx0; // 1.16
     const my0 = 1.12;
     const my1 = 2.02;
     const mH = my1 - my0; // 0.90
-    const mMidX = (mx0 + mx1) * 0.5; // 6.78
+    const mMidX = (mx0 + mx1) * 0.5; // 7.50
     const mMidY = (my0 + my1) * 0.5; // 1.57
-    const mz = 6.290;
+    const mz = 6.880;
     const mBdr = 0.026;
     const mDepth = 0.030;
 
@@ -2100,8 +2110,8 @@ export function buildFoyerAndCorridor(ctx) {
       dusk: 1.0,
       night: 2.0,
     });
-    addLedBar(root, vanityLedMat, mW - 0.06, 0.016, 0.018, [mMidX, my1 + 0.008, 6.302], 'vanity_mirror_led_top');
-    addLedBar(root, vanityLedMat, mW - 0.06, 0.016, 0.018, [mMidX, my0 - 0.008, 6.302], 'vanity_mirror_led_bottom');
+    addLedBar(root, vanityLedMat, mW - 0.06, 0.016, 0.018, [mMidX, my1 + 0.008, 6.892], 'vanity_mirror_led_top');
+    addLedBar(root, vanityLedMat, mW - 0.06, 0.016, 0.018, [mMidX, my0 - 0.008, 6.892], 'vanity_mirror_led_bottom');
   }
 
   // Commit all batched static geometry cleanly

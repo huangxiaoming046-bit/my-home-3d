@@ -125,9 +125,9 @@ export async function createLighting(ctx) {
   // 5. 4 组 3000K 隐藏建筑漫反射光源（见光不见灯 + 正常居家均匀亮度，iOS Safari 100% 稳定）
   const roomLights = [
     { name: 'living_cove_main', color: 0xffdfae, base: 3.15, dist: 10.0, pos: [4.80, 2.48, 2.55] },
-    { name: 'foyer_concealed_wash', color: 0xffdca6, base: 2.55, dist: 7.8, pos: [2.30, 2.25, 5.15] },
+    { name: 'foyer_concealed_wash', color: 0xffdca6, base: 2.65, dist: 8.2, pos: [2.75, 2.30, 5.38] },
     { name: 'tv_wall_and_nook_wash', color: 0xffdfa9, base: 2.45, dist: 8.2, pos: [5.65, 1.88, 2.75] },
-    { name: 'transition_corridor_wash', color: 0xffddaa, base: 2.75, dist: 9.2, pos: [5.85, 2.38, 5.30] },
+    { name: 'transition_corridor_wash', color: 0xffddaa, base: 2.85, dist: 9.6, pos: [6.45, 2.38, 5.55] },
   ].map((spec) => {
     const l = new THREE.PointLight(spec.color, spec.base * 0.72, spec.dist, 1.35);
     l.position.set(...spec.pos);
