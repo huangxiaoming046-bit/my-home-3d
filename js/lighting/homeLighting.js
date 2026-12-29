@@ -22,54 +22,55 @@ const POST_CFG = {
 };
 
 const MOOD_PRESETS = {
-  // 默认「午后暖阳」：低角度金光斜射穿百叶 + 室内氛围灯带微亮，拒绝寡淡发素！
+  // 默认「日间自然光」：午后斜阳穿百叶 + 隐藏洗顶灯槽柔光补亮，玄关/走廊同样明亮通透
   day: {
     bg: 0xe6dfd2,
-    exposure: 1.06,
-    envIntensity: 0.44,
-    ambientIntensity: 0.08,
-    ambientColor: 0xfff3e0,
-    sunColor: 0xffebd0,
-    sunIntensity: 4.2,
+    exposure: 1.12,
+    envIntensity: 0.56,
+    ambientIntensity: 0.14,
+    ambientColor: 0xfff5e6,
+    sunColor: 0xffecd4,
+    sunIntensity: 4.3,
     sunPos: [3.8, 4.3, -5.2],
-    hemiSky: 0xdce8fa,
-    hemiGround: 0x6f4824,
-    hemiIntensity: 0.48,
-    lampMult: 0.62,
+    hemiSky: 0xe2ecfc,
+    hemiGround: 0x764f2a,
+    hemiIntensity: 0.68,
+    lampMult: 0.72,
     emissiveKey: 'day',
-    post: { bloomStrength: 0.16, bloomRadius: 0.52, bloomThreshold: 1.08, vignette: 0.11, saturation: 1.09 },
+    post: { bloomStrength: 0.14, bloomRadius: 0.50, bloomThreshold: 1.10, vignette: 0.09, saturation: 1.07 },
   },
   dusk: {
     bg: 0xc9ab8b,
-    exposure: 1.04,
-    envIntensity: 0.30,
-    ambientIntensity: 0.05,
-    ambientColor: 0xffd7ad,
-    sunColor: 0xff9d4c,
-    sunIntensity: 3.1,
+    exposure: 1.10,
+    envIntensity: 0.36,
+    ambientIntensity: 0.09,
+    ambientColor: 0xffe0bc,
+    sunColor: 0xffa458,
+    sunIntensity: 3.0,
     sunPos: [8.8, 2.7, -4.6],
-    hemiSky: 0xe5b284,
-    hemiGround: 0x54361d,
-    hemiIntensity: 0.32,
-    lampMult: 1.38,
+    hemiSky: 0xffd5a8,
+    hemiGround: 0x624022,
+    hemiIntensity: 0.46,
+    lampMult: 1.65,
     emissiveKey: 'dusk',
-    post: { bloomStrength: 0.24, bloomRadius: 0.58, bloomThreshold: 0.96, vignette: 0.14, saturation: 1.11 },
+    post: { bloomStrength: 0.22, bloomRadius: 0.56, bloomThreshold: 0.98, vignette: 0.12, saturation: 1.09 },
   },
+  // 「晚间居家照明」：无主灯隐藏灯槽 + 深防眩微孔全开，保持正常居家明亮通透度，绝不发暗！
   night: {
     bg: 0x11151f,
-    exposure: 1.02,
-    envIntensity: 0.14,
-    ambientIntensity: 0.04,
-    ambientColor: 0x7e96bd,
+    exposure: 1.12,
+    envIntensity: 0.24,
+    ambientIntensity: 0.11,
+    ambientColor: 0xffe6c6,
     sunColor: 0x5c7db8,
-    sunIntensity: 0.24,
+    sunIntensity: 0.18,
     sunPos: [4.5, 8.5, -5.5],
-    hemiSky: 0x222d44,
-    hemiGround: 0x382515,
-    hemiIntensity: 0.20,
-    lampMult: 2.15,
+    hemiSky: 0xffe2ba,
+    hemiGround: 0x6c4829,
+    hemiIntensity: 0.48,
+    lampMult: 2.65,
     emissiveKey: 'night',
-    post: { bloomStrength: 0.30, bloomRadius: 0.64, bloomThreshold: 0.88, vignette: 0.16, saturation: 1.08 },
+    post: { bloomStrength: 0.24, bloomRadius: 0.60, bloomThreshold: 0.94, vignette: 0.12, saturation: 1.07 },
   },
 };
 
@@ -121,14 +122,14 @@ export async function createLighting(ctx) {
   root.add(sun);
   root.add(sun.target);
 
-  // 5. 4 盏精准布局 2700K 暖光实用光源（iOS Safari 100% 稳定，且精准点亮玄关/客厅/电视墙/走廊干区！）
+  // 5. 4 组 3000K 隐藏建筑漫反射光源（见光不见灯 + 正常居家均匀亮度，iOS Safari 100% 稳定）
   const roomLights = [
-    { name: 'living_cove_warm', color: 0xffd296, base: 2.35, dist: 7.5, pos: [4.85, 2.42, 2.75] },
-    { name: 'foyer_sconce_warm', color: 0xffcb86, base: 1.75, dist: 5.5, pos: [2.35, 1.95, 5.10] },
-    { name: 'tv_and_nook_warm', color: 0xffd59c, base: 1.85, dist: 6.2, pos: [5.55, 1.65, 2.30] },
-    { name: 'corridor_ph5_warm', color: 0xffd194, base: 1.80, dist: 6.5, pos: [5.65, 1.95, 5.35] },
+    { name: 'living_cove_main', color: 0xffdfae, base: 3.15, dist: 10.0, pos: [4.80, 2.48, 2.55] },
+    { name: 'foyer_concealed_wash', color: 0xffdca6, base: 2.55, dist: 7.8, pos: [2.30, 2.25, 5.15] },
+    { name: 'tv_wall_and_nook_wash', color: 0xffdfa9, base: 2.45, dist: 8.2, pos: [5.65, 1.88, 2.75] },
+    { name: 'transition_corridor_wash', color: 0xffddaa, base: 2.75, dist: 9.2, pos: [5.85, 2.38, 5.30] },
   ].map((spec) => {
-    const l = new THREE.PointLight(spec.color, spec.base * 0.62, spec.dist, 1.65);
+    const l = new THREE.PointLight(spec.color, spec.base * 0.72, spec.dist, 1.35);
     l.position.set(...spec.pos);
     l.name = spec.name;
     root.add(l);
@@ -139,7 +140,7 @@ export async function createLighting(ctx) {
   const post = createPostPipeline(ctx, POST_CFG);
 
   let currentMood = ctx.state.mood || 'day';
-  let lampBoost = ctx.state.lampBoost ?? 1.0;
+  let lampBoost = ctx.state.lightIntensity ?? ctx.state.lampBoost ?? 1.0;
 
   function applyMood(mood) {
     currentMood = MOOD_PRESETS[mood] ? mood : 'day';
@@ -164,11 +165,9 @@ export async function createLighting(ctx) {
     if (ctx.emissives && Array.isArray(ctx.emissives)) {
       for (const entry of ctx.emissives) {
         if (!entry || !entry.material) continue;
-        // 即使白天也让暖光灯带/氛围灯柔和亮起（与 30 张日杂参考图一致）
-        const rawDay = Math.max(entry.levels?.day ?? 0.2, 0.45);
-        const val = currentMood === 'day'
-          ? rawDay
-          : (entry.levels?.[p.emissiveKey] ?? (currentMood === 'night' ? 1.8 : 1.0));
+        // 严格按各隐藏灯槽/微孔自身克制级别调光，保证「见光不见灯」不刺眼
+        const fallback = currentMood === 'night' ? 1.7 : (currentMood === 'dusk' ? 1.0 : 0.25);
+        const val = entry.levels?.[p.emissiveKey] ?? fallback;
         entry.material.emissiveIntensity = val * lampBoost;
       }
     }
@@ -177,10 +176,12 @@ export async function createLighting(ctx) {
   }
 
   ctx.on('mood', (m) => applyMood(m));
-  ctx.on('lampBoost', (b) => {
+  const onIntensity = (b) => {
     lampBoost = Number(b ?? 1.0);
     applyMood(currentMood);
-  });
+  };
+  ctx.on('lampBoost', onIntensity);
+  ctx.on('lightIntensity', onIntensity);
 
   applyMood(currentMood);
 

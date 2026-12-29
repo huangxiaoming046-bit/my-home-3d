@@ -119,12 +119,12 @@ export function createFloorplan(ctx, { uiRoot, onSelectFurniture } = {}) {
       p.push(rect(r.x1, r.z1, r.x2, r.z2, `fill="${r.fill}" stroke="none"`));
     }
 
-    // Foyer 1.2m slate gray stone dust zone + brass transition strip
-    p.push(rect(1.85, 4.72, 3.05, 6.00, `fill="${C.floorSlate}" fill-opacity="0.72" stroke="none"`));
+    // Foyer 1.6m slate gray stone dust zone + brass transition strip
+    p.push(rect(1.45, 4.72, 3.05, 6.00, `fill="${C.floorSlate}" fill-opacity="0.72" stroke="none"`));
     // Subtle tile grid on dust zone
-    p.push(line(2.45, 4.72, 2.45, 6.00, `stroke="#6E747A" stroke-width="2" stroke-opacity="0.5"`));
-    p.push(line(1.85, 5.15, 3.05, 5.15, `stroke="#6E747A" stroke-width="2" stroke-opacity="0.5"`));
-    p.push(line(1.85, 5.58, 3.05, 5.58, `stroke="#6E747A" stroke-width="2" stroke-opacity="0.5"`));
+    p.push(line(2.25, 4.72, 2.25, 6.00, `stroke="#6E747A" stroke-width="2" stroke-opacity="0.5"`));
+    p.push(line(1.45, 5.15, 3.05, 5.15, `stroke="#6E747A" stroke-width="2" stroke-opacity="0.5"`));
+    p.push(line(1.45, 5.58, 3.05, 5.58, `stroke="#6E747A" stroke-width="2" stroke-opacity="0.5"`));
     // Brushed brass strip at x = 3.05
     p.push(line(3.05, 4.72, 3.05, 6.00, `stroke="${C.brass}" stroke-width="4.5"`));
 
@@ -135,32 +135,32 @@ export function createFloorplan(ctx, { uiRoot, onSelectFurniture } = {}) {
     // Living Room charcoal wool rug
     p.push(rect(3.75, 1.55, 6.02, 4.22, `fill="#6D7276" fill-opacity="0.34" rx="4"`));
 
-    // 4. Microcement TV wall cladding highlight + wall wash
-    p.push(rect(6.58, 1.45, 6.66, 4.95, `fill="${C.microcement}" stroke="#8C877E" stroke-width="2"`));
-    p.push(line(6.59, 1.48, 6.59, 4.92, `stroke="#E8A94B" stroke-width="3"`));
+    // 4. Microcement TV wall cladding highlight + wall wash (ends z=4.42 for 1220mm wide corridor mouth!)
+    p.push(rect(6.58, 1.45, 6.66, 4.42, `fill="${C.microcement}" stroke="#8C877E" stroke-width="2"`));
+    p.push(line(6.59, 1.48, 6.59, 4.39, `stroke="#E8A94B" stroke-width="3"`));
 
-    // 5. Architectural Walls & Piers (exact V3!)
+    // 5. Architectural Walls & Piers (exact V5/V6!)
     const wAttrs = `fill="${C.wall}" stroke="none"`;
     // My Room
     p.push(rect(-0.24, -0.24, 0.00, 4.59, wAttrs));
     p.push(rect(0.00, -0.24, 0.68, 0.00, wAttrs));
     p.push(rect(2.09, -0.24, 2.77, 0.00, wAttrs));
-    p.push(rect(0.00, 4.35, 1.85, 4.59, wAttrs));
-    p.push(rect(1.85, 4.28, 2.85, 4.40, wAttrs)); // Shoe-cab back wall
+    p.push(rect(0.00, 4.35, 1.45, 4.59, wAttrs));
+    p.push(rect(1.45, 4.28, 2.85, 4.40, wAttrs)); // Expanded 1.40m Shoe-cab back wall
     p.push(rect(2.85, 4.35, 3.01, 4.78, wAttrs)); // Shoe-cab east pier
     // My Room / Living shared wall with door gap z:2.13..2.95
     p.push(rect(2.77, -0.45, 3.01, 2.13, wAttrs));
     p.push(rect(2.77, 2.95, 3.01, 4.35, wAttrs));
-    // Foyer west piers
-    p.push(rect(1.65, 4.59, 1.85, 5.02, wAttrs));
-    p.push(rect(1.65, 5.95, 1.85, 6.11, wAttrs));
+    // Foyer west piers (expanded foyer entry wall at x: 1.25..1.45, doorway z: 4.92..5.96)
+    p.push(rect(1.25, 4.59, 1.45, 4.92, wAttrs));
+    p.push(rect(1.25, 5.96, 1.45, 6.11, wAttrs));
     // Living North balcony piers + black-frame window
     p.push(rect(2.77, -0.52, 3.35, -0.32, wAttrs));
     p.push(rect(6.30, -0.52, 6.90, -0.32, wAttrs));
     p.push(rect(3.35, -0.46, 6.30, -0.38, `fill="#2B2E31"`));
     p.push(line(3.38, -0.34, 6.27, -0.34, `stroke="#7D5232" stroke-width="5" stroke-dasharray="14 6"`));
-    // Living East solid TV wall + Column pier 480×300
-    p.push(rect(6.66, -0.32, 6.90, 4.95, wAttrs));
+    // Living East solid TV wall (ends z=4.42) + Column pier 480×300
+    p.push(rect(6.66, -0.32, 6.90, 4.42, wAttrs));
     p.push(rect(6.18, 1.15, 6.66, 1.45, wAttrs));
     // Elder Room
     p.push(rect(6.90, 0.42, 7.55, 0.66, wAttrs));
@@ -174,7 +174,7 @@ export function createFloorplan(ctx, { uiRoot, onSelectFurniture } = {}) {
     p.push(rect(8.35, 5.28, 8.50, 6.25, wAttrs));
     p.push(rect(8.35, 6.25, 10.27, 6.45, wAttrs));
     // Corridor dry vanity west end-wall + shared back wall
-    p.push(rect(6.02, 5.55, 6.12, 6.38, wAttrs));
+    p.push(rect(6.02, 5.64, 6.12, 6.38, wAttrs));
     p.push(rect(6.02, 6.33, 7.55, 6.48, wAttrs));
     // Master Toilet + Dining/Master west wall
     p.push(rect(5.78, 6.33, 6.02, 9.85, wAttrs));
@@ -184,15 +184,15 @@ export function createFloorplan(ctx, { uiRoot, onSelectFurniture } = {}) {
     p.push(rect(7.25, 9.65, 7.67, 10.39, wAttrs));
     p.push(rect(10.15, 10.15, 10.27, 10.39, wAttrs));
     p.push(rect(6.02, 9.70, 7.25, 9.78, `fill="#8EB1CC"`));
-    // Kitchen stepped west wall + north opening + east pass-through
+    // Kitchen stepped west wall + north opening + east full-height sliding doorway (z: 7.05..8.45)
     p.push(rect(1.15, 5.95, 1.35, 8.55, wAttrs));
     p.push(rect(0.30, 8.55, 1.35, 8.75, wAttrs));
     p.push(rect(0.30, 8.55, 0.54, 10.39, wAttrs));
     p.push(rect(1.15, 5.95, 2.00, 6.11, wAttrs));
-    p.push(rect(2.89, 5.95, 3.13, 7.10, wAttrs));
-    p.push(rect(2.89, 8.35, 3.13, 10.39, wAttrs));
-    // Kitchen / Dining pass-through window
-    p.push(rect(2.97, 7.10, 3.05, 8.35, `fill="#9BBFD8" stroke="${C.wall}" stroke-width="2"`));
+    p.push(rect(2.89, 5.95, 3.13, 7.05, wAttrs));
+    p.push(rect(2.89, 8.45, 3.13, 10.39, wAttrs));
+    // Kitchen east sliding glass doorway dashed guide (full-height dual opening!)
+    p.push(line(3.01, 7.05, 3.01, 8.45, `stroke="${C.doorBlue}" stroke-width="4" stroke-dasharray="10 5"`));
     // South facade Kitchen & Service Balcony
     p.push(rect(0.30, 10.15, 1.30, 10.39, wAttrs));
     p.push(rect(2.55, 10.15, 3.30, 10.39, wAttrs));
@@ -218,17 +218,17 @@ export function createFloorplan(ctx, { uiRoot, onSelectFurniture } = {}) {
     p.push(line(7.55, 6.45, 8.20, 6.92, `stroke="${C.doorBlue}" stroke-width="4"`));
     // Master Toilet door line
     p.push(line(7.48, 6.48, 7.48, 7.12, `stroke="#4D89B2" stroke-width="3.5" stroke-dasharray="6 4"`));
-    // Entry door red callout arrow + leaf
-    p.push(line(1.74, 5.02, 1.74, 5.95, `stroke="#B33A2E" stroke-width="5"`));
-    p.push(`<path d="M ${u(1.18)} ${u(5.48)} L ${u(1.62)} ${u(5.48)}" stroke="#B33A2E" stroke-width="4"/>`);
-    p.push(`<polygon points="${u(1.68)},${u(5.48)} ${u(1.52)},${u(5.38)} ${u(1.52)},${u(5.58)}" fill="#B33A2E"/>`);
+    // Entry door red callout arrow + leaf (at expanded x = 1.35, z: 4.92..5.96)
+    p.push(line(1.35, 4.92, 1.35, 5.96, `stroke="#B33A2E" stroke-width="5"`));
+    p.push(`<path d="M ${u(0.78)} ${u(5.44)} L ${u(1.22)} ${u(5.44)}" stroke="#B33A2E" stroke-width="4"/>`);
+    p.push(`<polygon points="${u(1.28)},${u(5.44)} ${u(1.12)},${u(5.34)} ${u(1.12)},${u(5.54)}" fill="#B33A2E"/>`);
 
-    // 7. V3 Furniture Drawings
-    // Foyer: rattan shoe cabinet (980×340) + shoe bench
+    // 7. V6 Furniture Drawings
+    // Foyer: expanded rattan shoe cabinet (1340×340) + shoe bench
     p.push(`<g class="fp-hit" data-cam="foyer" data-label="入户玄关">` +
-      rect(1.86, 4.40, 2.84, 4.74, `class="fp-hl" fill="${C.furnitureDark}" stroke="${C.ink}" stroke-width="2.5" rx="2"`) +
+      rect(1.48, 4.40, 2.82, 4.74, `class="fp-hl" fill="${C.furnitureDark}" stroke="${C.ink}" stroke-width="2.5" rx="2"`) +
       rect(3.08, 4.52, 3.52, 4.92, `fill="${C.furniture}" stroke="${C.furnitureDark}" stroke-width="2" rx="4"`) +
-      text(2.35, 4.57, '藤编鞋柜 980×340', { fs: 10.5, color: '#FFF8EE', weight: 700 }) +
+      text(2.15, 4.57, '藤编鞋柜 1340×340', { fs: 10.5, color: '#FFF8EE', weight: 700 }) +
       text(3.30, 4.72, '换鞋凳', { fs: 10, color: C.ink, weight: 600 }) +
       `</g>`);
 
@@ -245,13 +245,11 @@ export function createFloorplan(ctx, { uiRoot, onSelectFurniture } = {}) {
       text(5.48, 1.02, '边几', { fs: 10.5, color: C.ink }) +
       `</g>`);
 
-    // Living Room: Solid-wood 3-seat sofa (2200×880) + fishing lamp + rattan coffee table (1250×600) + pouf
+    // Living Room: Solid-wood 3-seat sofa (2200×880) + rattan coffee table (1250×600) + pouf (no fishing lamp!)
     p.push(`<g class="fp-hit" data-cam="sofaBack" data-label="美背与过道">` +
       rect(3.92, 1.98, 4.80, 4.18, `class="fp-hl" fill="${C.accentSage}" stroke="${C.furnitureDark}" stroke-width="5" rx="6"`) +
       text(4.36, 3.08, '美背三人沙发', { fs: 13.5, color: '#FFFDF8', weight: 700 }) +
       text(4.36, 3.32, '2200×880', { fs: 10.5, color: '#F0EDE5', weight: 500 }) +
-      circle(4.12, 1.72, 0.16, `fill="#E8D8BC" stroke="${C.furnitureDark}" stroke-width="2"`) +
-      text(4.12, 1.72, '钓鱼灯', { fs: 8.5, color: C.ink }) +
       // Walkway 900mm callout arrow
       line(3.04, 3.22, 3.88, 3.22, `stroke="${C.doorBlue}" stroke-width="3"`) +
       text(3.46, 3.02, '过道', { fs: 11, color: C.doorBlue, weight: 700 }) +
@@ -264,14 +262,14 @@ export function createFloorplan(ctx, { uiRoot, onSelectFurniture } = {}) {
       text(5.35, 3.32, '1250×600', { fs: 10, color: C.sub }) +
       circle(5.32, 4.02, 0.21, `fill="#C7A274" stroke="${C.furnitureDark}" stroke-width="2"`) +
       text(5.32, 4.02, '藤筐', { fs: 10, color: C.ink }) +
-      circle(6.24, 4.62, 0.22, `fill="${C.plant}" stroke="#3F5736" stroke-width="2"`) +
-      text(6.24, 4.62, '绿植', { fs: 10, color: '#FFF', weight: 700 }) +
+      circle(6.36, 4.12, 0.20, `fill="${C.plant}" stroke="#3F5736" stroke-width="2"`) +
+      text(6.36, 4.12, '绿植', { fs: 10, color: '#FFF', weight: 700 }) +
       `</g>`);
 
-    // Living Room: Slatted TV console (2400×420)
+    // Living Room: Slatted TV console (2200×420)
     p.push(`<g class="fp-hit" data-cam="tvWall" data-label="微水泥电视墙">` +
-      rect(6.22, 1.85, 6.64, 4.25, `class="fp-hl" fill="${C.furnitureDark}" stroke="${C.ink}" stroke-width="2.5" rx="2"`) +
-      text(6.43, 3.05, '横格栅电视柜 2400×420', { fs: 11.5, color: '#FFF6E8', rotate: -90, weight: 700 }) +
+      rect(6.22, 1.62, 6.64, 3.82, `class="fp-hl" fill="${C.furnitureDark}" stroke="${C.ink}" stroke-width="2.5" rx="2"`) +
+      text(6.43, 2.72, '横格栅电视柜 2200×420', { fs: 11.5, color: '#FFF6E8', rotate: -90, weight: 700 }) +
       `</g>`);
 
     // Corridor Open North-Facing Dry Vanity + East Wet Bath + Master Toilet fixtures

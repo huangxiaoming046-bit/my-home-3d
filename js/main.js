@@ -5,7 +5,7 @@ import { createContext } from './engine/context.js';
 import { createLoop } from './engine/loop.js';
 import { registerHomeMaterials } from './materials/homeMaterials.js';
 
-const VER = 'v5';
+const VER = 'v6';
 const errorOverlay = document.getElementById('error-overlay');
 const reportedErrors = new Set();
 

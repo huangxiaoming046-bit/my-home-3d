@@ -1116,62 +1116,7 @@ export function buildLivingRoom(ctx) {
       radius: 0.002,
     });
 
-    // --- 4c. Hero Pleated-Shade Arc Fishing Floor Lamp (4.14, 0, 1.72) ---
-    const flX = 4.14;
-    const flZ = 1.72;
-    const basePts = [
-      new THREE.Vector2(0.001, 0.0),
-      new THREE.Vector2(0.142, 0.0),
-      new THREE.Vector2(0.140, 0.018),
-      new THREE.Vector2(0.126, 0.026),
-      new THREE.Vector2(0.001, 0.026),
-    ];
-    batch.addGeo('metal_black', new THREE.LatheGeometry(basePts, 32), {
-      pos: [flX, 0, flZ],
-      skipUV: true,
-    });
-    batch.addCylinder('metal_brass', 0.016, 0.018, 0.032, 16, { pos: [flX, 0.042, flZ] });
-
-    // Slender curved matte-black arc pole arching over sofa north corner
-    const arcPts = [
-      [flX, 0.025, flZ],
-      [flX, 0.78, flZ],
-      [4.145, 1.38, 1.728],
-      [4.185, 1.72, 1.765],
-      [4.28, 1.84, 1.825],
-      [4.365, 1.78, 1.872],
-      [4.38, 1.69, 1.88],
-    ];
-    batch.addTube('metal_black', arcPts, 0.0085, 42, 10);
-    // Brass socket drop stem into pleated shade
-    batch.addCylinder('metal_brass', 0.016, 0.018, 0.055, 14, { pos: [4.38, 1.665, 1.88] });
-
-    // Genuinely pleated cream fabric drum shade (28 crisp vertical pleats!)
-    const fishingShadeMat = makeEmissiveShadeMat(0xf5eedf, 0xffbe6b, 0.78, true);
-    if (typeof ctx.addEmissive === 'function') {
-      ctx.addEmissive('fishing_lamp', fishingShadeMat, { day: 0.18, dusk: 1.05, night: 2.1 });
-    }
-    const pleatedGeo = createPleatedShadeGeo(0.130, 0.165, 0.24, 28, 0.013, 6);
-    const fishingShade = new THREE.Mesh(pleatedGeo, fishingShadeMat);
-    fishingShade.name = 'fishing_lamp_pleated_shade';
-    fishingShade.position.set(4.38, 1.56, 1.88);
-    fishingShade.castShadow = true;
-    fishingShade.receiveShadow = true;
-    root.add(fishingShade);
-
-    // Subtle brass shade collar rings & warm inner bulb glow disc
-    batch.addTorus('metal_brass', 0.130, 0.003, 8, 32, {
-      pos: [4.38, 1.68, 1.88],
-      rot: [Math.PI * 0.5, 0, 0],
-    });
-    const fishingBulbMat = makeEmissiveShadeMat(0xfff4dd, 0xffc773, 0.35, false);
-    if (typeof ctx.addEmissive === 'function') {
-      ctx.addEmissive('fishing_lamp_bulb', fishingBulbMat, { day: 0.25, dusk: 1.35, night: 2.5 });
-    }
-    const fBulb = new THREE.Mesh(new THREE.SphereGeometry(0.032, 16, 12), fishingBulbMat);
-    fBulb.position.set(4.38, 1.57, 1.88);
-    fBulb.castShadow = false;
-    root.add(fBulb);
+    // (已按「见光不见灯」理念移除显眼的大型弯杆钓鱼落地灯，由顶部隐藏洗顶灯槽与深防眩微孔洗墙提供阅读照明)
   }
 
   // =======================================================================
@@ -1313,30 +1258,41 @@ export function buildLivingRoom(ctx) {
     tvScreen.rotation.y = -Math.PI * 0.5;
     root.add(tvScreen);
 
-    // --- 5c. Left Credenza Styling (North end z: 1.82..2.18) ---
-    // Clear-Glass Cylinder Base + Warm Conical Fabric Shade Table Lamp at (6.42, 0.44, 1.94)
-    const tlX = 6.42;
-    const tlY = topY;
-    const tlZ = 1.94;
-    batch.addCylinder('metal_brass', 0.058, 0.060, 0.014, 24, { pos: [tlX, tlY + 0.007, tlZ] });
-    batch.addCylinder('glass_clear', 0.055, 0.055, 0.20, 28, { pos: [tlX, tlY + 0.114, tlZ] });
-    // Central delicate brass stem visible right through the glass cylinder!
-    batch.addCylinder('metal_brass', 0.006, 0.006, 0.255, 12, { pos: [tlX, tlY + 0.135, tlZ] });
-    batch.addCylinder('metal_brass', 0.018, 0.024, 0.036, 16, { pos: [tlX, tlY + 0.228, tlZ] });
-    // Warm conical fabric shade (rTop=0.07, rBot=0.145, h=0.18)
-    const tvShadeMat = makeEmissiveShadeMat(0xf6efe1, 0xffbd68, 0.72, true);
+    // --- 5c. Concealed Architectural Lighting (Under-Credenza Toe-Kick + Behind-TV Bias Halo) ---
+    // 1) Hidden warm 3000K LED strip tucked underneath TV credenza carcass (invisible from eye level!)
+    const credenzaLedMat = makeEmissiveShadeMat(0xfff4e0, 0xffd18c, 0.35, false);
     if (typeof ctx.addEmissive === 'function') {
-      ctx.addEmissive('tv_table_lamp', tvShadeMat, { day: 0.2, dusk: 1.0, night: 2.0 });
+      ctx.addEmissive('tv_credenza_under_led', credenzaLedMat, { day: 0.22, dusk: 1.05, night: 1.85 });
     }
-    const tvShadeGeo = createPleatedShadeGeo(0.070, 0.145, 0.18, 36, 0.004, 4);
-    const tvShade = new THREE.Mesh(tvShadeGeo, tvShadeMat);
-    tvShade.name = 'tv_credenza_lamp_shade';
-    tvShade.position.set(tlX, tlY + 0.315, tlZ);
-    tvShade.castShadow = true;
-    root.add(tvShade);
-    batch.addTorus('metal_brass', 0.070, 0.0025, 8, 28, {
-      pos: [tlX, tlY + 0.405, tlZ],
-      rot: [Math.PI * 0.5, 0, 0],
+    const credenzaUnderLed = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.008, tvLen - 0.18), credenzaLedMat);
+    credenzaUnderLed.position.set(tvMinX + 0.11, legH - 0.004, tvCZ);
+    credenzaUnderLed.castShadow = false;
+    root.add(credenzaUnderLed);
+
+    // 2) Hidden warm bias backlight strip recessed behind 65" TV chassis
+    const tvBiasMat = makeEmissiveShadeMat(0xfff5e4, 0xffd596, 0.35, false);
+    if (typeof ctx.addEmissive === 'function') {
+      ctx.addEmissive('tv_bias_backlight', tvBiasMat, { day: 0.18, dusk: 0.85, night: 1.55 });
+    }
+    const tvBiasStrip = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.64, 1.24), tvBiasMat);
+    tvBiasStrip.position.set(6.628, tvCenterY, tvCenterZ);
+    tvBiasStrip.castShadow = false;
+    root.add(tvBiasStrip);
+
+    // Left Credenza Quiet Styling (North end z: 1.82..2.18 — clean ceramic bowl + black candlesticks, no prominent lamp)
+    const tlY = topY;
+    const ceramicBowlPts = [
+      new THREE.Vector2(0.001, 0.0),
+      new THREE.Vector2(0.056, 0.0),
+      new THREE.Vector2(0.088, 0.022),
+      new THREE.Vector2(0.098, 0.054),
+      new THREE.Vector2(0.092, 0.056),
+      new THREE.Vector2(0.078, 0.024),
+      new THREE.Vector2(0.001, 0.012),
+    ];
+    batch.addGeo('ceramic_white', new THREE.LatheGeometry(ceramicBowlPts, 28), {
+      pos: [6.42, tlY, 1.92],
+      skipUV: true,
     });
 
     // Pair of sculpted slender matte-black vintage candlesticks + cream tapers
@@ -1528,19 +1484,15 @@ export function buildLivingRoom(ctx) {
     treeLeaves.receiveShadow = true;
     root.add(treeLeaves);
 
-    // Tiny matte-black floor uplight canister tucked behind pot at (6.48, 0.05, 4.62)
-    batch.addCylinder('metal_black', 0.036, 0.036, 0.095, 16, {
-      pos: [6.48, 0.050, 4.62],
-      rot: [-0.36, 0, 0.28],
-    });
-    batch.addCylinder('metal_black', 0.042, 0.042, 0.008, 16, { pos: [6.48, 0.004, 4.62] });
-    const uplightMat = makeEmissiveShadeMat(0xfff5de, 0xffc670, 0.25, false);
+    // Ultra-low flush floor-embedded black pinhole uplight completely tucked behind stoneware pot
+    batch.addCylinder('metal_black', 0.026, 0.028, 0.018, 16, { pos: [6.55, 0.009, 4.18] });
+    const uplightMat = makeEmissiveShadeMat(0xfff5de, 0xffd088, 0.25, false);
     if (typeof ctx.addEmissive === 'function') {
-      ctx.addEmissive('plant_uplight', uplightMat, { day: 0.15, dusk: 1.1, night: 2.3 });
+      ctx.addEmissive('plant_uplight', uplightMat, { day: 0.12, dusk: 0.85, night: 1.65 });
     }
-    const uplightLens = new THREE.Mesh(new THREE.CircleGeometry(0.030, 16), uplightMat);
-    uplightLens.position.set(6.467, 0.092, 4.602);
-    uplightLens.lookAt(px, 1.25, pz);
+    const uplightLens = new THREE.Mesh(new THREE.CircleGeometry(0.018, 16), uplightMat);
+    uplightLens.position.set(6.55, 0.019, 4.18);
+    uplightLens.rotation.x = -Math.PI * 0.5;
     root.add(uplightLens);
   }
 
@@ -1746,115 +1698,7 @@ export function buildLivingRoom(ctx) {
     }
   }
 
-  // =======================================================================
-  // 7. LIVING-DINING TRANSITION ICONIC LOUIS POULSEN PH5 PENDANT LAMP
-  //    ((4.55, 1.82, 5.20), white cord dropping y: 2.73 -> 2.04)
-  // =======================================================================
-  {
-    const px = 4.55;
-    const py = 1.82;
-    const pz = 5.20;
-
-    // White ceiling canopy + thin braided cord (y = 2.73 -> 2.04)
-    batch.addCylinder('ceramic_white', 0.052, 0.046, 0.032, 20, { pos: [px, 2.714, pz] });
-    batch.addCylinder('ceramic_white', 0.0045, 0.0045, 0.69, 8, { pos: [px, 2.385, pz] });
-
-    // Authentic 5-tier sculpted matte-white spun-metal shade assembly
-    const ph5WhiteMat = ctx.mat('ceramic_white').clone();
-    ph5WhiteMat.roughness = 0.34;
-    ph5WhiteMat.side = THREE.DoubleSide;
-
-    const addLatheTier = (pts, name, mat = ph5WhiteMat) => {
-      const mesh = new THREE.Mesh(new THREE.LatheGeometry(pts, 48), mat);
-      mesh.name = name;
-      mesh.position.set(px, py, pz);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      root.add(mesh);
-    };
-
-    // Tier 1: Upper trumpet neck (yOff: +0.095 -> +0.22)
-    addLatheTier([
-      new THREE.Vector2(0.020, 0.220),
-      new THREE.Vector2(0.028, 0.195),
-      new THREE.Vector2(0.044, 0.155),
-      new THREE.Vector2(0.072, 0.118),
-      new THREE.Vector2(0.112, 0.092),
-    ], 'ph5_tier_trumpet');
-
-    // Tier 2: Upper inverted dish collar (yOff: +0.040 -> +0.105)
-    addLatheTier([
-      new THREE.Vector2(0.092, 0.104),
-      new THREE.Vector2(0.148, 0.078),
-      new THREE.Vector2(0.184, 0.048),
-      new THREE.Vector2(0.180, 0.040),
-    ], 'ph5_tier_upper_bowl');
-
-    // Tier 3: Iconic wide flared main outer dome (r = 0.25m, yOff: -0.024 -> +0.068)
-    addLatheTier([
-      new THREE.Vector2(0.130, 0.068),
-      new THREE.Vector2(0.195, 0.046),
-      new THREE.Vector2(0.242, 0.012),
-      new THREE.Vector2(0.250, -0.010),
-      new THREE.Vector2(0.245, -0.024),
-    ], 'ph5_tier_main_shade');
-
-    // Tier 4: Mid anti-glare stepped reflector ring (yOff: -0.064 -> -0.018)
-    addLatheTier([
-      new THREE.Vector2(0.085, -0.018),
-      new THREE.Vector2(0.132, -0.036),
-      new THREE.Vector2(0.146, -0.060),
-      new THREE.Vector2(0.140, -0.066),
-    ], 'ph5_tier_mid_reflector');
-
-    // Tier 5: Lower circular anti-glare bottom disc (yOff: -0.088 -> -0.068)
-    addLatheTier([
-      new THREE.Vector2(0.001, -0.090),
-      new THREE.Vector2(0.062, -0.088),
-      new THREE.Vector2(0.088, -0.076),
-      new THREE.Vector2(0.084, -0.066),
-      new THREE.Vector2(0.001, -0.066),
-    ], 'ph5_tier_bottom_disc');
-
-    // 3 slender brushed-brass spacer struts holding the iconic tiers at 120° spacing
-    for (let i = 0; i < 3; i++) {
-      const ang = (i / 3) * Math.PI * 2;
-      const dx = Math.cos(ang);
-      const dz = Math.sin(ang);
-      addStrut(
-        batch,
-        'metal_brass',
-        [px + dx * 0.072, py - 0.072, pz + dz * 0.072],
-        [px + dx * 0.138, py + 0.065, pz + dz * 0.138],
-        0.0028,
-        0.0028,
-        8
-      );
-    }
-
-    // Warm peach / brass glowing inner core (signature PH5 warm internal light bounce!)
-    const ph5GlowMat = makeEmissiveShadeMat(0xf7c39c, 0xffad60, 0.45, true);
-    if (typeof ctx.addEmissive === 'function') {
-      ctx.addEmissive('ph5_pendant', ph5GlowMat, { day: 0.18, dusk: 1.0, night: 2.1 });
-    }
-    const innerCore = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.115, 0.090, 0.056, 32, 1, true),
-      ph5GlowMat
-    );
-    innerCore.name = 'ph5_warm_inner_core';
-    innerCore.position.set(px, py - 0.022, pz);
-    innerCore.castShadow = false;
-    root.add(innerCore);
-
-    const innerGlowRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.105, 0.012, 8, 32),
-      ph5GlowMat
-    );
-    innerGlowRing.position.set(px, py - 0.048, pz);
-    innerGlowRing.rotation.x = Math.PI * 0.5;
-    innerGlowRing.castShadow = false;
-    root.add(innerGlowRing);
-  }
+  // (已按「无主灯 · 见光不见灯」原则移除客餐厅过道显眼吊灯，改由顶面无边框深防眩微孔筒灯与隐藏灯槽提供均匀自然照明)
 
   batch.commit(root, 'livingRoom');
   return root;

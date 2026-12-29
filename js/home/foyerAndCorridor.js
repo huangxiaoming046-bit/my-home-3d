@@ -640,67 +640,7 @@ export function buildFoyerAndCorridor(ctx) {
       });
     }
 
-    // Overhead Compact Round Walnut-Rimmed Flush Ceiling Light at (2.25, 2.58, 5.36)
-    const lx = 2.25;
-    const ly = 2.58;
-    const lz = 5.36;
-    // Recessed ceiling mounting bezel (top base plate)
-    batch.addCylinder('wood_teak_brown', 0.218, 0.222, 0.018, 36, {
-      pos: [lx, ly + 0.028, lz],
-    });
-    // Seamless turned walnut outer rim drum (hollow ring via LatheGeometry)
-    const rimMesh = makeLatheMesh(
-      ctx,
-      'wood_teak_brown',
-      [
-        [0.194, -0.028],
-        [0.215, -0.028],
-        [0.224, -0.018],
-        [0.224, 0.026],
-        [0.216, 0.034],
-        [0.194, 0.034],
-      ],
-      40,
-      { pos: [lx, ly, lz], name: 'foyer_ceiling_light_rim' }
-    );
-    root.add(rimMesh);
-    // Fine brass inner accent ring
-    const brassRing = makeLatheMesh(
-      ctx,
-      'metal_brass',
-      [
-        [0.190, -0.029],
-        [0.196, -0.029],
-        [0.196, -0.014],
-        [0.190, -0.014],
-      ],
-      36,
-      { pos: [lx, ly, lz], name: 'foyer_ceiling_light_brass' }
-    );
-    root.add(brassRing);
-    // Warm frosted emissive diffuser disc
-    const ceilingDiffMat = new THREE.MeshStandardMaterial({
-      color: 0xfff4e0,
-      emissive: new THREE.Color(0xffd28e),
-      emissiveIntensity: 0.45,
-      roughness: 0.38,
-    });
-    if (ctx.addEmissive) {
-      ctx.addEmissive('foyer_ceiling_light', ceilingDiffMat, {
-        day: 0.25,
-        dusk: 1.0,
-        night: 2.0,
-      });
-    }
-    const diffMesh = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.193, 0.190, 0.020, 36),
-      ceilingDiffMat
-    );
-    diffMesh.position.set(lx, ly - 0.016, lz);
-    diffMesh.castShadow = false;
-    diffMesh.receiveShadow = false;
-    diffMesh.name = 'foyer_ceiling_light_diffuser';
-    root.add(diffMesh);
+    // (已移除突出的玄关胡桃木圆形吸顶灯，由木条吊顶无边框深防眩微孔筒灯与隐形灯槽提供均匀照明)
   }
 
   // ==========================================================
@@ -1103,107 +1043,45 @@ export function buildFoyerAndCorridor(ctx) {
     forestArt.name = 'foyer_misty_forest_print';
     root.add(forestArt);
 
-    // D) Vintage Curved-Arm Brass Wall Sconce at (2.36, 1.92, 4.42)
-    const sx = 2.36;
-    const sy = 1.92;
-    const sz = 4.416;
-    // Turned brass wall backplate + mounting finial nut
-    const plateMesh = makeLatheMesh(
-      ctx,
-      'metal_brass',
-      [
-        [0.001, 0.0],
-        [0.056, 0.0],
-        [0.056, 0.008],
-        [0.044, 0.016],
-        [0.022, 0.022],
-        [0.015, 0.026],
-        [0.001, 0.026],
-      ],
-      28,
-      { pos: [sx, sy, sz], rot: [Math.PI / 2, 0, 0], name: 'foyer_sconce_backplate' }
-    );
-    root.add(plateMesh);
-    // Goose-neck curved brass arm
-    root.add(
-      makeTubeMesh(
-        ctx,
-        'metal_brass',
-        [
-          [sx, sy, sz + 0.022],
-          [sx, sy + 0.024, sz + 0.072],
-          [sx, sy + 0.052, sz + 0.130],
-          [sx, sy + 0.018, sz + 0.172],
-          [sx, sy - 0.030, sz + 0.174],
-        ],
-        0.0072,
-        24,
-        12,
-        { name: 'foyer_sconce_arm' }
-      )
-    );
-    // Brass socket cup & gallery collar
-    batch.addCylinder('metal_brass', 0.016, 0.022, 0.034, 18, {
-      pos: [sx, sy - 0.046, sz + 0.174],
-    });
-    batch.addCylinder('metal_brass', 0.028, 0.032, 0.012, 20, {
-      pos: [sx, sy - 0.065, sz + 0.174],
-    });
-    // Translucent flared glass bell shade (castShadow = false!)
-    const bellGlassMat = new THREE.MeshStandardMaterial({
-      color: 0xfff5e4,
-      roughness: 0.16,
-      metalness: 0.05,
-      transparent: true,
-      opacity: 0.42,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    });
-    const bellMesh = makeLatheMesh(
-      ctx,
-      'glass_clear',
-      [
-        [0.028, 0.0],
-        [0.034, -0.016],
-        [0.058, -0.048],
-        [0.078, -0.082],
-        [0.088, -0.104],
-        [0.083, -0.106],
-      ],
-      30,
-      {
-        pos: [sx, sy - 0.068, sz + 0.174],
-        material: bellGlassMat,
-        castShadow: false,
-        receiveShadow: false,
-        name: 'foyer_sconce_bell_shade',
-      }
-    );
-    root.add(bellMesh);
-    // Glowing warm Edison filament bulb inside bell
-    const sconceBulbMat = new THREE.MeshStandardMaterial({
-      color: 0xffefd0,
-      emissive: new THREE.Color(0xffb85c),
-      emissiveIntensity: 0.55,
-      roughness: 0.25,
+    // D) Concealed Architectural Wall-Wash & Under-Cabinet Toe-Kick LEDs (见光不见灯，无突出壁灯)
+    const foyerConcealedMat = new THREE.MeshStandardMaterial({
+      color: 0xfff4df,
+      emissive: new THREE.Color(0xffd496),
+      emissiveIntensity: 0.45,
+      roughness: 0.32,
     });
     if (ctx.addEmissive) {
-      ctx.addEmissive('foyer_sconce', sconceBulbMat, {
-        day: 0.2,
-        dusk: 1.1,
-        night: 2.2,
+      ctx.addEmissive('foyer_concealed_leds', foyerConcealedMat, {
+        day: 0.35,
+        dusk: 1.15,
+        night: 1.95,
       });
     }
-    const edisonBulb = new THREE.Mesh(
-      new THREE.SphereGeometry(0.022, 16, 12),
-      sconceBulbMat
+    // 1) Recessed top shadow-slot linear wash above fluted wall & landscape print (flush at ceiling y=2.592)
+    batch.addBox('metal_black', cW - 0.04, 0.016, 0.024, {
+      pos: [cMidX, 2.592, cz0 + 0.024],
+      radius: 0.001,
+    });
+    const foyerTopWash = new THREE.Mesh(
+      new THREE.BoxGeometry(cW - 0.08, 0.008, 0.014),
+      foyerConcealedMat
     );
-    edisonBulb.scale.set(0.82, 1.35, 0.82);
-    edisonBulb.position.set(sx, sy - 0.114, sz + 0.174);
-    edisonBulb.castShadow = false;
-    edisonBulb.receiveShadow = false;
-    edisonBulb.name = 'foyer_sconce_bulb';
-    root.add(edisonBulb);
+    foyerTopWash.position.set(cMidX, 2.586, cz0 + 0.024);
+    foyerTopWash.castShadow = false;
+    foyerTopWash.receiveShadow = false;
+    foyerTopWash.name = 'foyer_alcove_top_wash_led';
+    root.add(foyerTopWash);
+
+    // 2) Hidden under-cabinet toe-kick sensor strip (tucked at y=0.174 beneath carcass, invisible at eye level)
+    const foyerKickLed = new THREE.Mesh(
+      new THREE.BoxGeometry(cW - 0.14, 0.008, 0.016),
+      foyerConcealedMat
+    );
+    foyerKickLed.position.set(cMidX, legH - 0.006, cMidZ - 0.03);
+    foyerKickLed.castShadow = false;
+    foyerKickLed.receiveShadow = false;
+    foyerKickLed.name = 'foyer_shoe_under_led';
+    root.add(foyerKickLed);
   }
 
   // ==========================================================
@@ -1545,43 +1423,33 @@ export function buildFoyerAndCorridor(ctx) {
     addEndWallPrint(1.02, 1.46, 'lower');
     addEndWallPrint(1.54, 1.98, 'upper');
 
-    // Subtle warm brass picture wash light above upper print at (5.98, 2.09, 5.97)
-    batch.addCylinder('metal_brass', 0.028, 0.028, 0.016, 16, {
-      pos: [6.012, 2.09, 5.97],
-      rot: [0, 0, Math.PI / 2],
-    });
-    for (const tz of [5.89, 6.05]) {
-      batch.addCylinder('metal_brass', 0.005, 0.005, 0.11, 10, {
-        pos: [5.96, 2.09, tz],
-        rot: [0, 0, Math.PI / 2],
-      });
-    }
-    batch.addCylinder('metal_brass', 0.014, 0.014, 0.30, 18, {
-      pos: [5.905, 2.09, 5.97],
-      rot: [Math.PI / 2, 0, 0],
-    });
-    const picLightMat = new THREE.MeshStandardMaterial({
+    // Concealed flush ceiling-slot gallery wash above end-wall prints (no protruding brass bar!)
+    const picWashMat = new THREE.MeshStandardMaterial({
       color: 0xfff3dc,
-      emissive: new THREE.Color(0xffd088),
-      emissiveIntensity: 0.4,
+      emissive: new THREE.Color(0xffd28d),
+      emissiveIntensity: 0.32,
       roughness: 0.35,
     });
     if (ctx.addEmissive) {
-      ctx.addEmissive('corridor_picture_light', picLightMat, {
-        day: 0.15,
-        dusk: 0.9,
-        night: 1.85,
+      ctx.addEmissive('corridor_gallery_slot', picWashMat, {
+        day: 0.22,
+        dusk: 0.95,
+        night: 1.75,
       });
     }
-    const picLightStrip = new THREE.Mesh(
-      new THREE.BoxGeometry(0.012, 0.008, 0.25),
-      picLightMat
+    batch.addBox('metal_black', 0.024, 0.012, 0.44, {
+      pos: [5.95, 2.716, 5.97],
+      radius: 0.001,
+    });
+    const picWashSlot = new THREE.Mesh(
+      new THREE.BoxGeometry(0.012, 0.006, 0.40),
+      picWashMat
     );
-    picLightStrip.position.set(5.905, 2.076, 5.97);
-    picLightStrip.castShadow = false;
-    picLightStrip.receiveShadow = false;
-    picLightStrip.name = 'corridor_picture_light_strip';
-    root.add(picLightStrip);
+    picWashSlot.position.set(5.95, 2.711, 5.97);
+    picWashSlot.castShadow = false;
+    picWashSlot.receiveShadow = false;
+    picWashSlot.name = 'corridor_gallery_wash_slot';
+    root.add(picWashSlot);
 
     // --------------------------------------------------------
     // Open North-Facing Dry Vanity Alcove (x: 6.14..7.42, z: 5.74..6.32)

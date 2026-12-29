@@ -657,68 +657,84 @@ export function buildHomeShell(ctx) {
   // Upper White Recessed Center Ceiling (ceiling, y: 2.73..2.77, x: 3.50..6.16, z: 0.40..4.50)
   addCeilBox('ceiling', 3.50, 2.73, 0.40, 6.16, 2.77, 4.50, 0.001);
 
-  // 4 Continuous Glowing 2700K Indirect Cove LED Strips tucked inside the soffit trough
+  // 4 Continuous Glowing 2700K Indirect Cove LED Strips deeply tucked behind soffit lip (见光不见灯)
   const livingCoveMat = new THREE.MeshStandardMaterial({
     color: 0xfff5e4,
-    emissive: new THREE.Color(0xffd085),
-    emissiveIntensity: 0.30,
+    emissive: new THREE.Color(0xffd490),
+    emissiveIntensity: 0.40,
     roughness: 0.3,
   });
   if (typeof ctx.addEmissive === 'function') {
-    ctx.addEmissive('living_cove', livingCoveMat, { day: 0.25, dusk: 1.2, night: 2.2 });
+    ctx.addEmissive('living_cove', livingCoveMat, { day: 0.38, dusk: 1.25, night: 2.15 });
   }
   const addCoveStrip = (cx, cy, cz, w, d) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.016, d), livingCoveMat);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.012, d), livingCoveMat);
     m.position.set(cx, cy, cz);
     m.castShadow = false;
     m.receiveShadow = false;
     ceilingGroup.add(m);
   };
-  addCoveStrip(4.83, 2.632, 0.435, 2.60, 0.022); // North
-  addCoveStrip(4.83, 2.632, 4.465, 2.60, 0.022); // South
-  addCoveStrip(3.535, 2.632, 2.45, 0.022, 4.02); // West
-  addCoveStrip(6.125, 2.632, 2.45, 0.022, 4.02); // East
+  addCoveStrip(4.83, 2.642, 0.415, 2.62, 0.018); // North (deeply tucked behind wood lip)
+  addCoveStrip(4.83, 2.642, 4.485, 2.62, 0.018); // South
+  addCoveStrip(3.515, 2.642, 2.45, 0.018, 4.04); // West
+  addCoveStrip(6.145, 2.642, 2.45, 0.018, 4.04); // East
+
+  // Concealed North Window Pelmet Wash Strip tucked behind wood soffit to graze 38 walnut slats
+  addCoveStrip(4.825, 2.586, -0.02, 2.90, 0.016);
 
   // Slim recessed linear AC diffuser slot inside north soffit
-  addCeilBox('metal_black', 3.78, 2.574, 0.08, 5.88, 2.586, 0.155, 0.001);
+  addCeilBox('metal_black', 3.78, 2.576, 0.08, 5.88, 2.586, 0.145, 0.001);
 
-  // 4 Deep Anti-Glare Black-Baffle Recessed Downlights in Living Center Ceiling
+  // Ultra-Slim Trimless Deep Anti-Glare Micro-Pinhole Downlights (r=22mm, completely flush, zero protruding trim!)
   const downlightLensMat = new THREE.MeshStandardMaterial({
-    color: 0xfff4df,
-    emissive: new THREE.Color(0xffd394),
-    emissiveIntensity: 0.45,
-    roughness: 0.25,
+    color: 0xfff5e3,
+    emissive: new THREE.Color(0xffd79c),
+    emissiveIntensity: 0.35,
+    roughness: 0.28,
   });
   if (typeof ctx.addEmissive === 'function') {
-    ctx.addEmissive('living_downlights', downlightLensMat, { day: 0.22, dusk: 1.35, night: 2.4 });
+    ctx.addEmissive('living_downlights', downlightLensMat, { day: 0.18, dusk: 0.95, night: 1.65 });
   }
-  const addDownlight = (dx, dy, dz, r = 0.048) => {
-    ceilBatch.addCylinder('metal_black', r * 1.18, r * 1.18, 0.010, 18, { pos: [dx, dy - 0.002, dz] });
-    ceilBatch.addCylinder('metal_black', r * 0.85, r * 0.85, 0.022, 18, { pos: [dx, dy + 0.008, dz], openEnded: true });
-    const lens = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.66, r * 0.66, 0.006, 16), downlightLensMat);
-    lens.position.set(dx, dy + 0.014, dz);
+  const addMicroPinhole = (dx, dy, dz, r = 0.022) => {
+    // Deep matte-black recessed anti-glare cup flush with ceiling plane (no protruding bezel)
+    ceilBatch.addCylinder('metal_black', r, r, 0.024, 16, { pos: [dx, dy + 0.011, dz], openEnded: true });
+    // Tiny warm lens deeply recessed 16mm up inside baffle (invisible from side viewing angles!)
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.72, r * 0.72, 0.005, 14), downlightLensMat);
+    lens.position.set(dx, dy + 0.017, dz);
     lens.castShadow = false;
     ceilingGroup.add(lens);
   };
+  // Subtle micro-pinholes in living recessed center ceiling + reading nook wash
   for (const [lx, lz] of [
     [4.18, 1.48],
     [5.48, 1.48],
     [4.18, 3.42],
     [5.48, 3.42],
   ]) {
-    addDownlight(lx, 2.728, lz, 0.050);
+    addMicroPinhole(lx, 2.726, lz, 0.022);
   }
+  // Subtle trimless micro-pinholes over living-dining transition & east corridor (replaces hanging PH5!)
+  for (const [tx, tz] of [
+    [4.55, 5.26],
+    [5.65, 5.26],
+    [7.12, 5.05],
+    [7.92, 5.05],
+  ]) {
+    addMicroPinhole(tx, 2.718, tz, 0.020);
+  }
+  // Concealed east corridor ceiling shadowline wash strip (along Elder south wall edge)
+  addCoveStrip(7.50, 2.716, 4.535, 1.56, 0.014);
 
   // --- Foyer Warm Wood-Plank Ceiling (expanded x: 1.45..3.52, z: 4.55..6.05) ---
   addCeilBox('ceiling_teak', 1.45, 2.60, 4.55, 3.52, 2.75, 6.05);
-  // 3 recessed warm wall-wash spotlights illuminating entry & corridor
+  // 2 ultra-slim trimless flush micro-pinholes + concealed south edge cove strip (no round drum light!)
   for (const [fx, fz] of [
-    [1.88, 5.32],
-    [2.52, 5.32],
-    [3.16, 5.32],
+    [2.05, 5.34],
+    [2.95, 5.34],
   ]) {
-    addDownlight(fx, 2.598, fz, 0.042);
+    addMicroPinhole(fx, 2.598, fz, 0.020);
   }
+  addCoveStrip(2.48, 2.604, 6.025, 1.92, 0.014);
 
   // --- Clean Off-White Ceilings over rest of apartment (non-overlapping) ---
   addWhiteCeil(0.00, 0.00, 2.77, 4.35);    // My Room
